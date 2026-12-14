@@ -643,7 +643,7 @@ img {
 
     <!-- 3. إعداد الصورة الشخصية مع اختيار الجنس -->
     <div id="setup-profile-screen" class="hidden fixed inset-0 z-[60] bg-white flex flex-col items-center justify-center p-6 smooth-scroll">
-        <h2 class="text-3xl font-bold mb-2 text-center text-gray-800">اختيار صورة للحساب</h2>
+<h2 id="reg-heading" class="text-2xl font-bold mb-2 text-center text-gray-800">أكمل حسابك</h2>
         <p class="text-gray-500 mb-4 text-center">اجعل حسابك مميزاً بإضافة صورة شخصية</p>
         
         <label for="profile-upload" class="relative cursor-pointer mb-4 btn-tap inline-block">
@@ -656,7 +656,10 @@ img {
             </div>
             <input type="file" id="profile-upload" accept="image/*" class="hidden" onchange="Auth.handleImageUpload(event)">
         </label>
-
+<label id="reg-id-box" for="reg-id">اسم المستخدم
+<input id="reg-id" type="text" dir="ltr" required minlength="2" maxlength="100" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" placeholder="اكتب اليوزر هنا" oninput="$('reg-id-error').textContent=''">
+<small>حرفان على الأقل · حروف إنجليزية وأرقام ونقطة وشرطة سفلية</small>
+<span id="reg-id-error" role="alert"></span></label>
         <div class="w-full max-w-xs mb-6">
             <p class="text-center text-gray-700 font-bold mb-3">اختر جنسك</p>
             <div class="flex gap-4 justify-center">
@@ -792,7 +795,7 @@ img {
 <button id="admin-panel-btn" class="hidden" onclick="UI.openModal('admin-panel-modal')"><i class="ph-fill ph-crown-simple"></i><span>لوحة التحكم</span><b id="admin-reports-badge" class="hidden"></b><i class="ph ph-caret-left"></i></button>
 </section>
 <section>
-<button onclick="location.href='https://t.me/mslmim1'"><i class="ph-fill ph-telegram-logo"></i><span>التواصل مع الدعم</span><i class="ph ph-arrow-up-left"></i></button>
+<button onclick="App.openHelp()"><i class="ph-fill ph-telegram-logo"></i><span>التواصل مع الدعم</span><i class="ph ph-arrow-up-left"></i></button>
 <button class="pref-out" onclick="Auth.logout()"><i class="ph ph-sign-out"></i><span>تسجيل الخروج</span></button>
 </section>
 <footer id="pref-ver"></footer></div>
@@ -829,7 +832,6 @@ img {
 
 <section id="create-note-modal" class="hidden fixed inset-0" dir="rtl">
 <header><button onclick="App.createNote()"><span id="post-label">نشر</span> <i class="ph-bold ph-paper-plane-tilt"></i></button>
-<button id="eye" onclick="Studio.preview()">معاينة</button>
 <button onclick="UI.closeModal('create-note-modal')" aria-label="إغلاق"><i class="ph ph-x"></i></button></header>
  <div id="art-port"><div id="art" class="iq-stage"><button id="art-empty" type="button" onclick="$('pick-media').click()"><i class="ph ph-images"></i>اختر صورة أو فيديو<small>أو ابدأ بنص على خلفية ملوّنة</small></button></div></div>
 <div id="studio-bottom">
@@ -838,13 +840,11 @@ img {
 <button onclick="Studio.text('text')" aria-label="نص"><i class="ph-bold ph-text-t"></i></button>
 <button onclick="Studio.text('link')" aria-label="رابط"><i class="ph-bold ph-link"></i></button>
 <button onclick="Studio.text('mention')" aria-label="تاك"><i class="ph-bold ph-at"></i></button>
-<button onclick="Studio.audience()" aria-label="الجمهور"><i class="ph-fill ph-users-three"></i></button>
-<button onclick="$('scale-line').hidden=!$('scale-line').hidden" aria-label="حجم وتوسيط وحذف"><i class="ph-fill ph-gear"></i></button>
+<button id="ig-audience" onclick="Studio.audience()" aria-label="الجمهور"><i class="ph-fill ph-users-three"></i></button>
+<button id="ig-trash" onclick="Studio.remove()" aria-label="حذف العنصر المحدد" hidden><i class="ph ph-trash"></i></button>
 <button onclick="Studio.undo()" aria-label="تراجع"><i class="ph-bold ph-arrow-u-up-left"></i></button>
 <button onclick="Studio.palette()" aria-label="الخلفية"><i class="ph-fill ph-palette"></i></button>
 </div>
-<button id="who" onclick="Studio.audience()"></button>
- <div class="iq-line" id="scale-line" hidden><button onclick="Studio.scale(0.8)">−</button><input aria-label="حجم العنصر" type="range" id="zoom" min="0.15" max="6" value="1" step=".01" oninput="Studio.zoom(+this.value)"><button onclick="Studio.scale(1.25)">+</button><button onclick="Studio.center()">توسيط</button><button onclick="Studio.remove()" aria-label="حذف العنصر"><i class="ph ph-trash"></i></button></div>
  <input type="file" id="pick-media" hidden accept="image/*,video/*" onchange="Studio.pick(this)">
 </div>
  <section id="story-input-modal" hidden class="iq-sheet"><article>
@@ -1397,7 +1397,7 @@ img {
                 </div>
             </div>
         </div>
-    
+</div></div>
 
     <div id="action-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-[200] flex items-center justify-center" onclick="if(event.target === this) UI.closeModal('action-modal')">
         <div id="action-modal-content" class="telegram-menu flex flex-col text-sm font-semibold theme-text"></div>
@@ -1466,7 +1466,6 @@ img {
         </div>
     </div>
     
-    <div id="close-friends-modal" class="hidden fixed inset-0 theme-bg z-[140] flex flex-col modal-slide-in">
 
     
     <div id="in-app-toast" class="fixed top-4 left-4 right-4 z-[999999] transform -translate-y-[150%] transition-transform duration-500 ease-out cursor-pointer" onclick="UI.clickInAppToast()">
@@ -1532,41 +1531,33 @@ img {
 
 
     
-    <div id="attachment-menu" class="hidden fixed z-[99999] bottom-[80px] left-4 right-4 bg-[#2C2C2C] dark:bg-[#1E1E1E] rounded-2xl p-4 shadow-2xl border border-gray-700 transition-all duration-200" dir="rtl">
-        <div class="grid grid-cols-3 gap-2">
-            <div class="flex flex-col items-center gap-2 cursor-pointer btn-tap bg-[#3A3A3A] hover:bg-[#4A4A4A] p-3 rounded-xl transition-colors" onclick="document.getElementById('attach-image-input').click(); App.closeAttachmentMenu();">
-                <i class="ph-bold ph-image text-3xl text-white"></i>
-                <span class="text-sm font-bold text-white">صورة</span>
-                <input type="file" id="attach-image-input" accept="image/*" class="hidden" onchange="App.handleAttachment(event, 'image')">
-            </div>
-            <div class="flex flex-col items-center gap-2 cursor-pointer btn-tap bg-[#3A3A3A] hover:bg-[#4A4A4A] p-3 rounded-xl transition-colors" onclick="document.getElementById('attach-video-input').click(); App.closeAttachmentMenu();">
-                <i class="ph-bold ph-video-camera text-3xl text-white"></i>
-                <span class="text-sm font-bold text-white">فيديو</span>
-                <input type="file" id="attach-video-input" accept="video/*" class="hidden" onchange="App.handleAttachment(event, 'video')">
-            </div>
-            <div class="flex flex-col items-center gap-2 cursor-pointer btn-tap bg-[#3A3A3A] hover:bg-[#4A4A4A] p-3 rounded-xl transition-colors" onclick="document.getElementById('attach-file-input').click(); App.closeAttachmentMenu();">
-                <i class="ph-bold ph-paperclip text-3xl text-white"></i>
-                <span class="text-sm font-bold text-white">ملف</span>
-                <input type="file" id="attach-file-input" accept="*/*" class="hidden" onchange="App.handleAttachment(event, 'file')">
-            </div>
-        </div>
-    </div>
+<div id="attachment-menu" class="ig-overlay" hidden onclick="if(event.target===this)App.closeAttachmentMenu()">
+<section role="dialog" aria-modal="true" aria-label="المرفقات" class="ig-tray">
+<div class="ig-grip"></div>
+<header><button onclick="App.closeAttachmentMenu()" aria-label="إغلاق">✕</button><b id="ig-title">الصور والفيديوات</b><button onclick="App.markAll()" id="ig-all">الكل</button></header>
+<div class="ig-scroll"><div id="ig-grid" dir="ltr">
+<label class="ig-cell ig-camera"><i class="ph-fill ph-camera"></i>كاميرا<input type="file" accept="image/*" capture="environment" onchange="App.pickFiles(this)"></label>
+<label class="ig-cell ig-pick"><i class="ph ph-images"></i>اختيار الصور والفيديوات<input type="file" accept="image/*,video/*" multiple onchange="App.pickFiles(this)"></label>
+</div>
+<p id="ig-hint">اختر من معرض جهازك حتى تظهر الملفات هنا</p></div>
+<div id="ig-write" hidden><input id="attachment-caption" placeholder="إضافة وصف..." dir="auto"><button onclick="App.sendAttachment()" id="ig-send"></button></div>
+<nav dir="ltr">
+<label><i class="ph-fill ph-image"></i>المعرض<input type="file" accept="image/*,video/*" multiple onchange="App.pickFiles(this)"></label>
+<label><i class="ph ph-image"></i>صورة<input type="file" accept="image/*" onchange="App.pickFiles(this)"></label>
+<label><i class="ph ph-video-camera"></i>فيديو<input type="file" accept="video/*" onchange="App.pickFiles(this)"></label>
+<label><i class="ph ph-file"></i>ملف<input type="file" accept="*/*" multiple onchange="App.pickFiles(this)"></label>
+</nav>
+</section></div>
+<div id="ig-help" class="ig-overlay" hidden onclick="if(event.target===this)this.hidden=true">
+<section class="ig-tray" role="dialog" aria-modal="true" aria-label="دعم عراقگرام">
+<div class="ig-grip"></div>
+<header><button onclick="$('ig-help').hidden=true">✕</button><b>دعم عراقگرام</b><i class="ph-fill ph-telegram-logo"></i></header>
+<p>إذا ما انفتح تليگرام، افتح الرابط بالمتصفح أو انسخ اليوزر وابحث عنه بتليگرام.</p>
+<a href="https://t.me/mslmim1" rel="noopener" target="_blank">فتح بالمتصفح</a>
+<a href="tg://resolve?domain=mslmim1">فتح تطبيق تليگرام</a>
+<input id="ig-handle" dir="ltr" readonly value="@mslmim1" onclick="this.select()"><button onclick="App.copyHelp()">نسخ اليوزر</button>
+</section></div>
 
-    <div id="attachment-preview-modal" class="hidden fixed inset-0 z-[160] bg-black/95 flex flex-col modal-slide-in">
-        <div class="p-4 pt-6 flex justify-between items-center z-10 bg-gradient-to-b from-black/60 to-transparent">
-            <button onclick="App.cancelAttachment()" class="w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center btn-tap backdrop-blur-md"><i class="ph ph-x text-xl font-bold"></i></button>
-            <span class="text-white font-bold text-lg" id="attachment-preview-title">إرسال مرفق</span>
-            <div class="w-10"></div>
-        </div>
-        <div class="flex-1 flex items-center justify-center p-4 overflow-hidden relative" id="attachment-preview-container">
-            </div>
-        <div class="p-4 bg-gradient-to-t from-black/80 to-transparent pb-safe relative z-10">
-            <div class="flex items-center gap-3">
-                <input type="text" id="attachment-caption" placeholder="إضافة وصف (اختياري)..." class="flex-1 bg-white/10 text-white placeholder-white/50 border border-white/20 rounded-full px-5 py-3 outline-none text-sm focus:bg-white/20 transition-colors backdrop-blur-sm dir-auto">
-                <button onclick="App.sendAttachment()" class="w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center btn-tap shadow-[0_0_15px_rgba(37,99,235,0.5)] shrink-0"><i class="ph-fill ph-paper-plane-right text-xl"></i></button>
-            </div>
-        </div>
-    </div>
     
     <div id="fullscreen-image-modal" class="hidden fixed inset-0 bg-black/95 z-[9999999] flex flex-col items-center justify-center transition-opacity duration-300 opacity-0 touch-none">
         <div class="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-50 bg-gradient-to-b from-black/60 to-transparent pointer-events-none">
@@ -1595,7 +1586,6 @@ img {
 #create-note-modal:not(.hidden){display:grid;grid-template-rows:auto minmax(0,1fr) auto;z-index:30000;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#080f1e;color:white;overflow:hidden}
 #create-note-modal header,#studio-bottom{background:#111d30;padding:7px 13px}
 #create-note-modal button{min-height:38px;padding:5px 9px;border-radius:13px;font-weight:bold;font-size:13px}
-#eye,#who{color:#75e4df;background:#20404f}
 #art-port{min-height:0;display:grid;place-items:center;overflow:hidden}
 .iq-stage{position:relative;overflow:hidden;aspect-ratio:9/16;container-type:inline-size;touch-action:none;isolation:isolate}
 .iq-view{width:min(100vw,56.25vh);width:min(100vw,56.25dvh)}
@@ -1605,10 +1595,9 @@ img {
 .story-photo,.story-word{position:absolute;touch-action:none;user-select:none;-webkit-user-drag:none}
 .story-photo{width:100%;height:100%;object-fit:contain}
 .story-word{width:max-content;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding:.18em .55em;border-radius:.45em;font-size:18px;font-size:6cqw;text-align:center;text-shadow:0 1px 4px #0003}
-#create-note-modal:not(.previewing) .chosen-layer{outline:1px dashed #ffffffaa;outline-offset:2px}
-.previewing #studio-bottom{display:none}.tools{display:grid;grid-template-columns:repeat(6,1fr);padding:5px 0}
+#create-note-modal .chosen-layer{outline:1px dashed #ffffffaa;outline-offset:2px}
+.tools{display:grid;grid-template-columns:repeat(6,1fr);padding:5px 0}
 .tools i{display:block;font-size:23px;color:#90dfee;margin-bottom:4px}
-#zoom{padding:0;accent-color:#59ead1;direction:ltr}
 .iq-sheet{position:absolute;inset:0;background:#03091799;z-index:5;display:flex;align-items:flex-end}
 .iq-sheet article{padding:20px 18px max(20px,env(safe-area-inset-bottom));max-height:95%;overflow:auto;border-radius:26px 26px 0 0;background:#17253b;width:min(100%,530px);margin:auto auto 0}
 .iq-sheet h3{font-weight:bold;font-size:18px;margin-bottom:12px}
@@ -1677,25 +1666,62 @@ img {
 #art-port{position:absolute;inset:0}
 #art{border-radius:0}
 #create-note-modal header{position:absolute;top:0;inset-inline:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top)) 16px 28px;background:linear-gradient(#0009,transparent);pointer-events:none}
-#create-note-modal header button,#create-note-modal .side-tools button,#create-note-modal #who{display:flex;align-items:center;justify-content:center;gap:6px;color:white;border:1px solid #ffffff35;background:#0007;border-radius:50px;box-shadow:0 4px 14px #0002;backdrop-filter:blur(12px);pointer-events:auto;padding:0 15px;height:41px}
+#create-note-modal header button,#create-note-modal .side-tools button{display:flex;align-items:center;justify-content:center;gap:6px;color:white;border:1px solid #ffffff35;background:#0007;border-radius:50px;box-shadow:0 4px 14px #0002;backdrop-filter:blur(12px);pointer-events:auto;padding:0 15px;height:41px}
 #create-note-modal header button:first-child{background:#2563eb;border:0;padding:0 23px;font-size:14px}
 #create-note-modal header button:last-child{width:41px;padding:0;font-size:22px}
-#create-note-modal.previewing header button:first-child,#create-note-modal.previewing header button:last-child{visibility:hidden}
 #create-note-modal #studio-bottom{position:static;padding:0;box-shadow:none;background:none}
 .side-tools{position:absolute;z-index:2;left:16px;top:calc(88px + env(safe-area-inset-top));max-height:calc(100% - 186px - env(safe-area-inset-top));overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:clamp(6px,1.45vh,14px)}
 .side-tools::-webkit-scrollbar{display:none}
 #create-note-modal .side-tools button{width:clamp(40px,6vh,48px);aspect-ratio:1;flex:none;height:auto;font-size:22px;padding:0}
 #create-note-modal .side-tools button:nth-child(5){color:#55ed9f}
 #create-note-modal .side-tools button:active{background:#4986b9b0}
-#create-note-modal #who{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));right:16px;z-index:2}
-#scale-line{position:absolute;z-index:3;bottom:calc(14px + env(safe-area-inset-bottom));inset-inline:10px;max-width:480px;margin:auto;padding:5px 8px;background:#101924ed;border-radius:26px;direction:ltr;gap:2px}
-#scale-line button{font-size:17px}#zoom{width:45px}
 #art-empty{padding-left:28px!important}
 .story-job{display:grid;justify-items:center;align-content:start;flex:none;width:67px;gap:4px}
 .story-job>span{position:relative;width:49px;height:49px;border-radius:50%;isolation:isolate;display:grid;place-items:center;background:conic-gradient(#0ccab0 var(--done),#7896b750 0);color:white}
 .story-job>span:before,.story-job img{content:"";position:absolute;inset:3px;width:43px;height:43px;border-radius:50%;background:#15304c;object-fit:cover;z-index:-1;filter:brightness(.63)}
 .story-job.failed>span{background:#f05462}.story-job small{font-size:10px;font-weight:bold}
-
+#setup-profile-screen:not(.hidden){overflow-y:auto;justify-content:flex-start;padding-block:24px}
+#setup-profile-screen>*{flex-shrink:0}
+#setup-profile-screen h2{margin-top:auto}
+#setup-profile-screen>button{margin-bottom:auto}
+#reg-id-box{display:block;width:min(100%,320px);text-align:right;color:#24364a;font-weight:bold;margin-bottom:18px}
+#reg-id-box input{margin-top:6px;padding:12px 15px;width:100%;border:1px solid #9fb9cf!important;border-radius:14px;color:#142a42!important;background:#f5f9fe!important;font:18px monospace}
+#reg-id-box small{font-size:12px;color:#53708b}
+#reg-id-error{color:#be123c;display:block;font-size:13px}
+.ig-overlay{position:fixed;inset:0;z-index:1000000;display:flex;align-items:flex-end;justify-content:center;background:#0007;color:#f6faff;overscroll-behavior:contain}
+.ig-tray{display:flex;flex-direction:column;background:#15202e;width:min(100%,560px);max-height:88vh;max-height:88dvh;padding:10px 3px calc(10px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0;animation:ig-up .2s ease-out;box-shadow:0 -6px 28px #0003}
+@keyframes ig-up{from{transform:translateY(28px);opacity:.3}}
+.ig-grip{width:36px;height:4px;background:#485565;margin:1px auto 5px;border-radius:12px}
+.ig-tray header,.ig-tray nav,#ig-write{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px}
+.ig-tray header button{min-width:44px;height:40px;color:#78caff}
+.ig-scroll{overflow:auto;min-height:0;overscroll-behavior:contain}
+#ig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;overflow:hidden;border-radius:15px}
+.ig-cell,.ig-tray nav label{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;background:#223248;font-size:13px;cursor:pointer;overflow:hidden}
+.ig-cell{aspect-ratio:1;min-width:0}
+.ig-tray i{font-size:27px}
+.ig-tray input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.ig-pick{grid-column:span 2;aspect-ratio:auto;background:linear-gradient(140deg,#154773,#196663)}
+.ig-camera{background:linear-gradient(135deg,#40566e,#223448)}
+.ig-cell img,.ig-cell video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ig-cell[aria-pressed=true]{box-shadow:inset 0 0 0 3px #44bfff}
+.ig-cell[aria-pressed=true] :is(img,video){transform:scale(.91);border-radius:10px}
+.ig-cell b{position:absolute;top:6px;right:6px;background:#0005;border:2px solid #fff;border-radius:100%;height:24px;width:24px;line-height:20px;color:white}
+.ig-cell[aria-pressed=true] b{background:#168adf}
+.ig-cell em{position:absolute;bottom:8px;left:6px;background:#0009;color:white;font:12px sans-serif;border-radius:6px;padding:4px 7px}
+.ig-cell span{max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ig-tray p{text-align:center;color:#bfccdb;font-size:14px;padding:14px}
+.ig-tray nav{margin:7px 8px 0;border-radius:36px;padding:4px;background:#203246}
+.ig-tray nav label{flex:1;background:none;border-radius:30px;padding:7px;gap:1px}
+.ig-tray nav label:first-child{background:#166baa40;color:#55bbff}
+#ig-write input,#ig-help input{background:#253749!important;color:white!important;border-radius:27px;padding:11px 15px;min-width:0;flex:1}
+#ig-send,#ig-help a,#ig-help button:not(header button){border-radius:23px;padding:11px 17px;background:#1574ba;font-weight:bold}
+#ig-help :is(a,input,button:not(header button)){text-align:center;margin:4px 16px}
+#ig-help button:not(header button){background:transparent;color:#7ccaff}
+#ig-help i{color:#48bbff}
+#attachment-menu.busy :is(button,label,input){pointer-events:none;opacity:.65}
+#create-note-modal .side-tools button:nth-child(5){position:relative}
+#ig-audience[data-close=true]{background:#147d59!important;color:white!important}
+#ig-audience[data-close=true]:after{content:"✓";position:absolute;top:1px;right:4px;font-size:11px}
 </style>
     <script type="module">
 
@@ -1721,7 +1747,7 @@ img {
             };
         }
 // رقم إصدار التطبيق — غيّر هذا الرقم مع كل نسخة من Google Play
-const VERSION_CODE=23;
+const VERSION_CODE=1;
 const VERSION_NAME="1.0.0";
 const PACKAGE_NAME='com.muslim.zailo';
 const playURL='https://play.google.com/store/apps/details?id='+PACKAGE_NAME;
@@ -1955,8 +1981,8 @@ const IQ={
   if(!$('admin-panel-modal').classList.contains('hidden'))App.drawAdmin();
  },
  storyFeed(){
-  const uid=currentUser.uid,ids=[...Memory.saved,uid].sort(),hash=JSON.stringify(ids);
-  if(this.hash===hash)return;
+const uid=currentUser.uid,hash=uid;
+  if(this.hash===hash){App.renderNotes();App.renderChats();return;}
   this.hash=hash;this.storySubs.forEach(fn=>fn());this.storySubs=[];this.storySources.clear();for(const k of this.fresh.keys())if(k.startsWith('story:'))this.fresh.delete(k);
   const draw=()=>{
    const merged=new Map();
@@ -1973,17 +1999,10 @@ this.storySources.set(key,s.docs.map(row));draw();
    };watch(true);
   };
   add('target',query(table('notes'),where('audience','array-contains',uid)));
-  for(let i=0;i<ids.length;i+=25)add('public'+i,query(table('notes'),where('publicBy','in',ids.slice(i,i+25))));
   draw();
  },
  async profileStories(id){
-if(id!==currentUser.uid&&!Memory.saved.has(id)){
-   const q=query(table('notes'),where('publicBy','==',id));
-   const s=await getDocs(query(q,where('timestamp','>=',Date.now()-86400000))).catch(e=>{if(e.code==='failed-precondition')return getDocs(q);throw e;});
-Memory.notes=Memory.notes.filter(n=>n.publicBy!==id);
-   this.storySources.set('profile:'+id,s.docs.map(row));
-for(const d of s.docs){Memory.notes=Memory.notes.filter(n=>n.id!==d.id);Memory.notes.push(row(d));}
-  }
+
   if(App.isBlocked(id))return;const notes=Memory.notes.filter(n=>n.authorId===id&&Date.now()-n.timestamp<86400000).sort((a,b)=>a.timestamp-b.timestamp);
   if(!notes.length)return UI.showMessage('لا توجد قصة متاحة حالياً');
   UI.closeModal('profile-modal');App.startStorySession(id,{[id]:notes});
@@ -2196,7 +2215,7 @@ const Studio=window.Studio={
  themes:['linear-gradient(148deg,#102941,#126a78 57%,#29bca6)','linear-gradient(154deg,#2c1652,#964269 53%,#ffb55e)','linear-gradient(144deg,#10152d,#274594 58%,#49baed)','radial-gradient(circle at 30% 20%,#eee4c6,#c8b291)','linear-gradient(145deg,#13151d,#03050a)','radial-gradient(circle at 70% 10%,#7b69ff,#37275f 60%,#17152b)'],
  inks:['#ffffff','#181929','#ffcf59','#49ffd2','#ff8ea5','#8ccaff'],
  papers:['transparent','#ffffff','#101827','#132238ab','#155ccd','#a9325d','#15736a','#ffe2a1'],
- modes:{public:'عام',contacts:'جهات الاتصال',selected:'أشخاص محددون'},
+ modes:{contacts:'عام · جهات اتصالي فقط',selected:'كلوز · أشخاص أحددهم'},
  layers:[],selected:new Map(),mode:'contacts',theme:0,stack:[],points:new Map(),active:null,
  get media(){return this.layers.find(l=>l.kind==='media')},
  init(){
@@ -2209,7 +2228,6 @@ const Studio=window.Studio={
    stage.onpointercancel=e=>this.up(e);
    stage.onlostpointercapture=e=>{this.points.delete(e.pointerId);};
    stage.ondblclick=()=>{if(this.active&&this.active.kind!=='media')this.text(this.active.kind,this.active);};
-   stage.onwheel=e=>{e.preventDefault();this.scale(e.deltaY<0?1.06:.94);};
    $('art-empty').onclick=()=>$('pick-media').click();
    addEventListener('resize',()=>this.fit());
   }
@@ -2220,11 +2238,11 @@ const Studio=window.Studio={
   if(w){$('art').style.width=w+'px';$('art').style.height=w*16/9+'px';}
  },
  reset(){
-this.editId=null;this.url=null;$('scale-line').hidden=true;$('post-label').textContent='نشر';$('target').value='';
+this.editId=null;this.url=null;$('post-label').textContent='نشر';$('target').value='';
   for(const url of this.urls||[])URL.revokeObjectURL(url);this.urls=[];
   this.layers=[];this.theme=0;this.mode='contacts';this.selected.clear();this.stack=[];this.points.clear();this.active=null;
-  App.tempStoryMediaFile=null;App.tempStoryMediaType=null;this.previewing=false;
-  $('create-note-modal').classList.remove('previewing');$('eye').textContent='معاينة';this.draw();
+  App.tempStoryMediaFile=null;App.tempStoryMediaType=null;
+this.draw();
  },
  remember(){
   this.stack.push({layers:this.layers.map(o=>({...o})),theme:this.theme,file:App.tempStoryMediaFile,type:App.tempStoryMediaType,url:this.url});
@@ -2235,7 +2253,6 @@ this.editId=null;this.url=null;$('scale-line').hidden=true;$('post-label').textC
   this.layers=v.layers;this.theme=v.theme;App.tempStoryMediaFile=v.file;App.tempStoryMediaType=v.type;this.url=v.url;
   this.active=this.layers.at(-1);this.draw();
  },
- preview(){this.previewing=!this.previewing;$('create-note-modal').classList.toggle('previewing',this.previewing);$('eye').textContent=this.previewing?'رجوع للتعديل':'معاينة';this.fit();},
  pick(el){
   const f=el.files[0];el.value='';if(!f)return;
   if(!/^(image|video)\//.test(f.type)||f.size>100*1024*1024)return UI.showMessage('اختر صورة أو فيديو حتى 100 ميغابايت');
@@ -2245,13 +2262,10 @@ this.editId=null;this.url=null;$('scale-line').hidden=true;$('post-label').textC
   this.active={kind:'media',x:50,y:50,s:1};this.layers.unshift(this.active);this.draw();
  },
  palette(){this.remember();this.theme=(this.theme+1)%this.themes.length;this.draw();},
- center(){if(this.active){this.remember();Object.assign(this.active,{x:50,y:50,s:1});this.update();}},
  remove(){if(!this.active)return;this.remember();if(this.active.kind==='media')App.tempStoryMediaFile=null;
  this.layers=this.layers.filter(l=>l!==this.active);this.active=this.layers.at(-1);this.draw();},
- scale(by){if(this.active){this.remember();this.zoom(this.active.s*by);}},
- zoom(z){if(this.active){this.active.s=Math.min(6,Math.max(.15,z));this.update();}},
  down(e){
-  if(this.previewing||e.target.closest('button'))return;
+  if(e.target.closest('button'))return;
   e.preventDefault();const stage=$('art');
   if(!this.points.size){
    this.active=this.layers[Number(e.target.closest('[data-layer]')?.dataset.layer)]||this.media||this.active;
@@ -2288,7 +2302,7 @@ this.editId=null;this.url=null;$('scale-line').hidden=true;$('post-label').textC
  },
  update(){
   $('art').querySelectorAll('[data-layer]').forEach(el=>{const l=this.layers[el.dataset.layer];if(l){this.pose(el,l);el.classList.toggle('chosen-layer',l===this.active);}});
-  $('zoom').value=this.active?.s||1;
+$('ig-trash').hidden=!this.active;
  },
  style(el,l){
   el.style.setProperty('color',this.inks.includes(l.ink)?l.ink:'#fff','important');el.style.setProperty('background',this.papers.includes(l.paper)?l.paper:'transparent','important');
@@ -2318,7 +2332,7 @@ this.editId=null;this.url=null;$('scale-line').hidden=true;$('post-label').textC
   const stage=$('art');this.halo(stage,this.media&&this.url,this.theme,App.tempStoryMediaType==='video');stage.querySelectorAll('[data-layer]').forEach(el=>el.remove());
   stage.style.background=this.themes[this.theme];$('art-empty').hidden=!!this.layers.length;
   this.layers.forEach((l,i)=>{this.node(stage,l,this.url,App.tempStoryMediaType==='video').dataset.layer=i;});
-  $('who').textContent=this.modes[this.mode]+' ▾';this.update();
+$('ig-audience').dataset.close=String(this.mode==='selected');$('ig-audience').ariaLabel=this.modes[this.mode];this.update();
  },
  display(container,n){
   const old=$('current-story-video');if(old)old.pause();
@@ -2369,7 +2383,6 @@ this.editId=null;this.url=null;$('scale-line').hidden=true;$('post-label').textC
   for(const [mode,label] of Object.entries(this.modes)){
 
    const b=document.createElement('button');b.textContent=(this.nextMode===mode?'◉  ':'○  ')+label;
-   if(mode==='public')b.textContent+=' · تظهر من ملفك أيضاً';
    b.onclick=()=>{this.nextMode=mode;this.options();};box.append(b);
   }
   $('specific').hidden=this.nextMode!=='selected';$('chosen').replaceChildren();
@@ -2696,14 +2709,14 @@ document.getElementById('edit-birth-month').value = currentUser.birthMonth || ''
                 // 🟢 إخفاء نافذة إعدادات الستوري إجبارياً عند الخروج من النشر لمنع التضارب
                 if (modalId === 'create-note-modal') {
                     const privModal = document.getElementById('story-privacy-modal');
-                    privModal.hidden=true;$('story-input-modal').hidden=true;if(Studio.previewing)Studio.preview();
+                    privModal.hidden=true;$('story-input-modal').hidden=true;
 Studio.reset();
                 }
 if(modalId==='profile-modal'){window.currentProfileViewUid=null;IQ.focus(window.currentChatUserId);}
                 if (modalId === 'chat-modal') {
 IQ.focus(null);
 window.currentChatUserId=null;window.isSupportChatActive=false;
-                    App.closeAttachmentMenu(); // 🟢 إغلاق قائمة المرفقات عند الخروج
+                    App.closeAttachmentMenu(true); // 🟢 إغلاق قائمة المرفقات عند الخروج
                     
                     const mainApp = document.getElementById('main-app');
                     if(mainApp) {
@@ -2836,13 +2849,9 @@ try {
  if(auth.currentUser?.uid!==user.uid)return;
  if(snap.exists()){
   userData=profile({...snap.data(),uid:user.uid,email:user.email});
-await IQ.myFields(userData);  if(!userData.username){
+await IQ.myFields(userData);
+if(!userData.username){Auth.setupHandle(userData);return;}
 
-   for(let n=0;n<10;n++)try{
-    const username='user_'+Math.floor(Math.random()*1000000);
-    await saveIdentity('users',user.uid,{username});userData.username=username;break;
-   }catch(e){if(e.code!=='taken')throw e;}
-  }
  }
  else if(snap.metadata.fromCache) throw Error('offline');
 } catch(e){UI.showScreen('auth-screen');UI.showMessage(dbError(e));await signOut(auth);return;}
@@ -2863,7 +2872,7 @@ if(userParam){
                             }
                         } else {
                             window.currentUser = null; 
-UI.showScreen('setup-profile-screen');
+Auth.setupHandle(null);
                         }
                     } else {
                         window.currentUser = null;
@@ -3074,12 +3083,34 @@ Auth.photoBusy=false;
                 }
                 reader.readAsDataURL(file);
             },
+setupHandle:old=>{
+ Auth.oldProfile=old;
+ $('reg-id').value='';$('reg-id-error').textContent='';
+ $('reg-heading').textContent=old?'اختر اسم المستخدم':'أكمل حسابك';
+ const box=$('reg-id-box');
+ for(const node of Array.from($('setup-profile-screen').children))if(![box,$('reg-heading')].includes(node)&&node.tagName!=='BUTTON')node.hidden=!!old;
+ UI.showScreen('setup-profile-screen');
+},
             completeProfileSetup: async () => {
 const account=auth.currentUser;
 if(!account?.email || account.isAnonymous)return UI.showScreen('auth-screen');
 if(Auth.saving)return;
 if(Auth.photoBusy)return UI.showMessage('انتظر اكتمال تحميل الصورة');
-                
+const candidate=$('reg-id').value.trim().replace(/^@/,'').toLowerCase();
+if(!/^[a-z0-9_.]{2,100}$/.test(candidate)){
+ $('reg-id-error').textContent='اكتب يوزر من حرفين على الأقل بالحروف الإنجليزية أو الأرقام أو النقطة أو الشرطة السفلية';
+ $('reg-id').focus();return;
+}
+if(Auth.oldProfile?.uid===account.uid){
+ Auth.saving=true;
+ try{
+ const updated=await saveIdentity('users',account.uid,{username:candidate});
+ if(auth.currentUser?.uid!==account.uid)return;
+ window.currentUser={...Auth.oldProfile,username:updated.username};Memory.users[account.uid]=currentUser;
+ Auth.oldProfile=null;document.body.classList.add('dark-theme');App.startCore();
+ }catch(e){$('reg-id-error').textContent=dbError(e);}finally{Auth.saving=false;}
+ return;
+}
                 if(!window.selectedGender) {
                     document.getElementById('gender-error').classList.remove('hidden');
                     return;
@@ -3115,13 +3146,7 @@ try{
                     },
 
                 };
-let saved;
-for(let i=0;i<10;i++){
- const candidate='user_'+Math.floor(Math.random()*1000000);
- try {saved=await saveIdentity('users',uid,{...profileData,username:candidate},true);break;}
- catch(e){if(e.code!=='taken') throw e;}
-}
-if(!saved)throw Error('username');
+const saved=await saveIdentity('users',uid,{...profileData,username:candidate},true);
 if(auth.currentUser?.uid!==uid)return;
 window.currentUser=profile({...saved,uid,email});
 Memory.users[uid]=currentUser;
@@ -3129,7 +3154,7 @@ try{localStorage.removeItem('zailo_name_'+uid);}catch{}
 window.tempRegData=null; tempPhotoBase64=null;
 document.body.classList.add('dark-theme');
 App.startCore(); UI.showMessage('تم حفظ الحساب بنجاح');
-} catch(e){ console.error(e);UI.showMessage(dbError(e)); }finally{Auth.saving=false;}
+} catch(e){ console.error(e);if(e.code==='taken'){$('reg-id-error').textContent=dbError(e);$('reg-id').focus();}else UI.showMessage(dbError(e)); }finally{Auth.saving=false;}
 
 
                 } 
@@ -3318,98 +3343,82 @@ fetchStories:()=>{App.renderNotes();},
                 App.toggleChatButtons(document.getElementById('chat-input').value);
             },
             
-            openAttachmentMenu: () => {
-                const menu = document.getElementById('attachment-menu');
-                if (menu) {
-                    // إذا كانت مخفية، نظهرها. وإذا كانت ظاهرة، نخفيها (نظام Toggle)
-                    if (menu.classList.contains('hidden')) {
-                        menu.classList.remove('hidden');
-                        menu.style.zIndex = "99999"; 
-                    } else {
-                        menu.classList.add('hidden');
-                    }
-                }
-            },
-            closeAttachmentMenu: () => {
-                const menu = document.getElementById('attachment-menu');
-                if (menu) {
-                    menu.classList.add('hidden');
-                }
-            },
+openHelp:()=>{
+ $('ig-help').hidden=false;
+ try{window.open('https://t.me/mslmim1','_blank','noopener');}catch{}
+},
+copyHelp:async()=>{
+ const field=$('ig-handle');field.focus();field.select();
+ try{await navigator.clipboard.writeText(field.value);}
+ catch{try{if(!document.execCommand('copy'))throw Error();}catch{return UI.showMessage('اضغط مطوّلاً على اليوزر للنسخ');}}
+ UI.showMessage('تم نسخ اليوزر');
+},
+files:[],sendingFiles:false,
+openAttachmentMenu:()=>{
+ if(!window.currentChatUserId)return;
+ $('chat-input').blur();App.hideFullEmojiPicker();
+ App.filePeer=window.currentChatUserId;
+ $('attachment-menu').hidden=false;
+ App.paintFiles();
+},
+closeAttachmentMenu:(force=false)=>{
+ if(App.sendingFiles&&!force)return;
+ $('attachment-menu').hidden=true;
+ App.files.forEach(x=>{if(x.url)URL.revokeObjectURL(x.url);});App.files=[];
+ $('ig-grid').querySelectorAll('button').forEach(n=>n.remove());
+ $('attachment-caption').value='';App.filePeer=null;
+},
+pickFiles:input=>{
+ const files=Array.from(input.files||[]);input.value='';
+ if(App.sendingFiles)return;
+ for(const f of files){
+  if(!f.size||f.size>100*1024*1024){UI.showMessage('اختر ملفاً غير فارغ بحجم حتى 100 ميغابايت');continue;}
+  const type=f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':'file';
+  const item={f,type,url:type==='file'?null:URL.createObjectURL(f),selected:true};
+  const b=item.button=document.createElement('button');b.className='ig-cell';b.setAttribute('aria-label',f.name);
+  const icon=()=>{const s=document.createElement('span');s.textContent=f.name;b.prepend(s);};
+  if(item.url){
+   const m=document.createElement(type==='image'?'img':'video');m.onerror=()=>{m.remove();icon();};
+   if(type==='video'){m.muted=true;m.playsInline=true;m.preload='metadata';const t=document.createElement('em');t.textContent='▶';b.append(t);m.onloadedmetadata=()=>{const n=Math.floor(m.duration);if(isFinite(n))t.textContent='▶ '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};}
+   m.src=item.url+(type==='video'?'#t=0.1':'');b.prepend(m);
+  }else icon();
+  b.append(document.createElement('b'));b.onclick=()=>{if(!App.sendingFiles){item.selected=!item.selected;App.paintFiles();}};
+  App.files.push(item);$('ig-grid').append(b);
+ }
+ App.paintFiles();
+},
+markAll:()=>{
+ const value=!App.files.every(x=>x.selected);for(const x of App.files)x.selected=value;App.paintFiles();
+},
+paintFiles:()=>{
+ let n=0;
+ for(const x of App.files){
+  x.button.setAttribute('aria-pressed',String(x.selected));
+  x.button.querySelector('b').textContent=x.selected?String(++n):'';
+ }
+ $('ig-write').hidden=!n;$('ig-send').textContent='إرسال ('+n+')';
+ $('ig-all').disabled=!App.files.length;$('ig-all').textContent=n&&n===App.files.length?'إلغاء الكل':'الكل';
+ $('ig-hint').hidden=!!App.files.length;
+ $('ig-title').textContent='الصور والفيديوات';
+},
+sendAttachment:async()=>{
+ const peer=App.filePeer,queue=App.files.filter(x=>x.selected);
+ if(!queue.length||!peer||App.sendingFiles||App.isSendingMessageNow)return;
+ App.sendingFiles=true;$('attachment-menu').classList.add('busy');
+ try{
+  for(const [i,item] of queue.entries()){
+   if(peer!==window.currentChatUserId||peer!==App.filePeer)return;
+   $('ig-title').textContent='جارٍ الإرسال '+(i+1)+' / '+queue.length;
+   const sent=await App.sendMessage(item.f,item.type,$('attachment-caption').value.trim());
+   if(peer!==App.filePeer)return;
+   if(!sent){App.paintFiles();return;}
+   $('attachment-caption').value='';App.files=App.files.filter(x=>x!==item);item.button.remove();
+   if(item.url)URL.revokeObjectURL(item.url);
+  }
+  App.closeAttachmentMenu(true);
+ }finally{App.sendingFiles=false;$('attachment-menu').classList.remove('busy');}
+},
 
-            tempAttachmentFile: null,
-            tempAttachmentType: null,
-
-            // قراءة الملف وعرضه في نافذة المعاينة
-            handleAttachment: (e, type) => {
-                const file = e.target.files[0];
-                if (!file) return;
-
-                App.tempAttachmentFile = file;
-                App.tempAttachmentType = type;
-                UI.closeModal('attachment-menu');
-
-                const container = document.getElementById('attachment-preview-container');
-                const title = document.getElementById('attachment-preview-title');
-                container.innerHTML = '';
-                document.getElementById('attachment-caption').value = '';
-
-                if (type === 'image') {
-                    title.innerText = 'إرسال صورة 🖼️';
-                    const img = document.createElement('img');
-                    img.src = URL.createObjectURL(file);
-                    img.className = 'max-w-full max-h-full object-contain rounded-xl shadow-2xl';
-                    container.appendChild(img);
-                } else if (type === 'video') {
-                    title.innerText = 'إرسال فيديو 🎥';
-                    const vid = document.createElement('video');
-                    vid.src = URL.createObjectURL(file);
-                    vid.controls = true;
-                    vid.autoplay = true;
-                    vid.className = 'max-w-full max-h-full object-contain rounded-xl shadow-2xl';
-                    container.appendChild(vid);
-                } else {
-                    title.innerText = 'إرسال ملف 📁';
-                    container.innerHTML = `
-                        <div class="flex flex-col items-center justify-center text-white bg-white/5 p-10 rounded-3xl border border-white/10 w-full max-w-sm">
-                            <i class="ph-fill ph-file text-7xl text-orange-400 mb-4 drop-shadow-lg"></i>
-                            <span class="font-bold text-lg break-all text-center px-4 leading-tight">${file.name}</span>
-                            <span class="text-sm opacity-60 mt-3 bg-white/10 px-3 py-1 rounded-full">${(file.size / 1024 / 1024).toFixed(2)} MB</span>
-                        </div>
-                    `;
-                }
-
-                UI.openModal('attachment-preview-modal');
-                e.target.value = ''; // تنظيف الحقل حتى يكدر يختار نفس الملف مرة ثانية إذا لغاه
-            },
-
-            cancelAttachment: () => {
-                App.tempAttachmentFile = null;
-                App.tempAttachmentType = null;
-                UI.closeModal('attachment-preview-modal');
-            },
-
-            // استغلال دالة المراسلة القديمة لإرسال المرفق بذكاء
-            sendAttachment: async () => {
-                const file = App.tempAttachmentFile;
-                const type = App.tempAttachmentType;
-                const caption = document.getElementById('attachment-caption').value.trim();
-
-                if (!file) return;
-
-                UI.closeModal('attachment-preview-modal');
-                
-                // خدعة برمجية: نضع الوصف في حقل المراسلة الأصلي لتقرأه دالة sendMessage
-                const inputEl = document.getElementById('chat-input');
-                inputEl.value = caption;
-                
-                // استدعاء دالة الإرسال وتمرير الملف لها
-                App.sendMessage(file, type);
-                
-                // تنظيف بعد الإرسال
-                App.tempAttachmentFile = null;
-                App.tempAttachmentType = null;
-            },
             
             
             // دالة التبديل الذكي بين المايك والإرسال
@@ -3450,9 +3459,11 @@ fetchStories:()=>{App.renderNotes();},
             
             // الدالة الذكية المسؤولة عن زر الرجوع في الهاتف
             handleDeviceBackButton: () => {
+if(!$('ig-help').hidden){$('ig-help').hidden=true;return true;}
+if(!$('attachment-menu').hidden){App.closeAttachmentMenu();return true;}
  if(!$('create-note-modal').classList.contains('hidden')){
  for(const el of [$('story-input-modal'),$('story-privacy-modal')])if(!el.hidden){el.hidden=true;return true;}
- if(Studio.previewing)Studio.preview();else UI.closeModal('create-note-modal');return true;
+UI.closeModal('create-note-modal');return true;
  }
                 // 1. إغلاق القوائم المنبثقة السفلية أولاً (الأولوية القصوى)
                 if (!document.getElementById('action-modal').classList.contains('hidden')) {
@@ -3472,7 +3483,6 @@ fetchStories:()=>{App.renderNotes();},
                 // 2. إغلاق النوافذ المنبثقة (Modals) بالترتيب (من الأعلى للأسفل)
                 const modalsToClose = [
                     'viewers-list-modal',
-                    'close-friends-modal',
                     'alias-modal',
                     'change-password-modal',
                     'change-email-modal',
@@ -3625,7 +3635,7 @@ showMySettingsOptions: () => {
                         <span>الإعدادات</span> <i class="ph-fill ph-gear text-xl opacity-70"></i>
                     </button>
                     
-                    <button onclick="UI.closeModal('action-modal'); location.href='https://t.me/mslmim1'" class="w-full flex justify-between items-center p-4 border-b border-[var(--border-color)] bg-[var(--card-bg)] hover:opacity-80 btn-tap theme-text font-bold text-blue-500">
+                    <button onclick="UI.closeModal('action-modal'); App.openHelp()" class="w-full flex justify-between items-center p-4 border-b border-[var(--border-color)] bg-[var(--card-bg)] hover:opacity-80 btn-tap theme-text font-bold text-blue-500">
                         <span>التواصل مع الدعم</span> <i class="ph-fill ph-telegram-logo text-xl opacity-80 text-blue-500"></i>
                     </button>
 
@@ -4874,7 +4884,7 @@ editPublished:()=>{
  const n=Memory.notes.find(x=>x.id===window.currentManageNoteId);
  if(!n||n.authorId!==currentUser.uid||Date.now()-n.timestamp>=86400000)return UI.showMessage('القصة لم تعد متاحة');
  UI.closeModal('action-modal');App.closeStoryViewer();Studio.reset();
- Studio.editId=n.id;Studio.mode=Studio.modes[n.scope]?n.scope:'selected';Studio.theme=n.theme||0;
+ Studio.editId=n.id;Studio.mode=n.scope==='selected'?'selected':'contacts';Studio.theme=n.theme||0;
  if(Studio.mode==='selected'){
   const ids=(n.audience||[]).filter(id=>id!==currentUser.uid);
   for(const id of ids)Studio.selected.set(id,Memory.users[id]||{uid:id,name:'مستخدم',username:'…'});
@@ -4948,7 +4958,7 @@ createNote:()=>{
  const edit=S.editId;
  if(edit&&App.jobs.has(edit))return UI.showMessage('انتظر اكتمال التعديل السابق');
  const file=S.media?App.tempStoryMediaFile:null;
- const data={scope:mode,audience,publicBy:mode==='public'?uid:null,isClose:mode==='selected',theme:S.theme,layout:2,
+ const data={scope:mode,audience,publicBy:null,isClose:mode==='selected',theme:S.theme,layout:2,
   image:S.media&&!file?S.url:null,photoPose:S.media?{...S.media}:null,
   elements:S.layers.filter(l=>l.kind!=='media').map(l=>({...l}))};
  const job={uid,edit,ref:edit?record('notes',edit):doc(table('notes')),start:Date.now(),file,type:App.tempStoryMediaType,url:file?URL.createObjectURL(file):data.image,data,pct:1};
@@ -6730,11 +6740,11 @@ try{
  return await getDownloadURL(dest);
 }catch(e){console.error(e);UI.showMessage(dbError(e));return null;}
 },
-            sendMessage: async (mediaFile = null, mediaType = 'text') => {
+            sendMessage: async (mediaFile = null, mediaType = 'text', caption) => {
                 if (App.isSendingMessageNow) return;
                 const otherUid = window.currentChatUserId;
                 const inputEl = document.getElementById('chat-input');
-                let text = inputEl.value.trim();
+let text=caption===undefined?inputEl.value.trim():caption;
 if(!otherUid||!IQ.allowed(Memory.users[otherUid],'messagePrivacy'))return UI.showMessage('المراسلة غير متاحة');
                 if (!text && !mediaFile) return;
                 
@@ -6751,6 +6761,7 @@ if(!otherUid||!IQ.allowed(Memory.users[otherUid],'messagePrivacy'))return UI.sho
                             return; // سيذهب تلقائياً إلى finally ويفك القفل
                         }
                     }
+if(caption!==undefined&&window.currentChatUserId!==otherUid)return false;
 
                     const now = Date.now();
                     const payload = {
@@ -6811,9 +6822,10 @@ const participantsArray=[payload.senderId,otherUid];
                     App.renderMessages(); 
                     App.renderChats();
                     
-                    inputEl.value = '';
+if(caption===undefined){inputEl.value='';
                     inputEl.style.height = ''; 
                     inputEl.focus(); 
+}
                     
 
 
@@ -6823,7 +6835,7 @@ const participantsArray=[payload.senderId,otherUid];
                         Memory.messages = Memory.messages.filter(m => m.id !== tempId);
                         App.renderMessages();
                         App.renderChats();
-if(!inputEl.value)inputEl.value=text;UI.showMessage('تعذّر إرسال الرسالة. تأكد من الخصوصية والاتصال');
+if(caption===undefined&&!inputEl.value)inputEl.value=text;UI.showMessage('تعذّر إرسال الرسالة. تأكد من الخصوصية والاتصال');
                     } else if (data && data.length > 0) {
                         const idx = Memory.messages.findIndex(m => m.id === tempId);
                         if (idx !== -1) {
@@ -6839,7 +6851,7 @@ if(!inputEl.value)inputEl.value=text;UI.showMessage('تعذّر إرسال ال�
                     if (!error && otherUid !== 'SUPPORT' && !App.isMuted(otherUid)) {
                         App.sendPushNotification(otherUid, currentUser.name, text || 'أرسل لك ملفاً');
                     }
-
+return !error&&!!data?.length;
 
                 } catch (err) {
                     console.error("Send Error:", err);
@@ -6884,7 +6896,7 @@ if(!inputEl.value)inputEl.value=text;UI.showMessage('تعذّر إرسال ال�
                 
                 if(!name || (!username && !usernameInput.disabled)) return UI.showMessage('الاسم والمعرف مطلوبان');
                 if(!usernameInput.disabled && username.length < 2) return UI.showMessage('المعرف يجب أن يكون حرفين على الأقل');
-                
+if(!usernameInput.disabled&&username!==currentUser.username&&!/^[a-z0-9_.]{2,100}$/.test(username))return UI.showMessage('تحقق من صيغة اليوزر');
                 UI.showMessage('جاري الحفظ...');
                 
                 let settingsUpdates = { ...currentUser.settings }; 
