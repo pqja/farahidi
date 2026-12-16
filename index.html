@@ -347,15 +347,6 @@
         
 
         
-        .gender-option {
-            border: 2px solid transparent;
-            transition: all 0.2s;
-        }
-        .gender-option.selected {
-            border-color: #3b82f6;
-            background-color: rgba(59, 130, 246, 0.1);
-            transform: scale(1.05);
-        }
 
         .profile-header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -641,43 +632,27 @@ img {
         </div>
     </div>
 
-    <!-- 3. إعداد الصورة الشخصية مع اختيار الجنس -->
-    <div id="setup-profile-screen" class="hidden fixed inset-0 z-[60] bg-white flex flex-col items-center justify-center p-6 smooth-scroll">
-<h2 id="reg-heading" class="text-2xl font-bold mb-2 text-center text-gray-800">أكمل حسابك</h2>
-        <p class="text-gray-500 mb-4 text-center">اجعل حسابك مميزاً بإضافة صورة شخصية</p>
-        
-        <label for="profile-upload" class="relative cursor-pointer mb-4 btn-tap inline-block">
-            <div id="profile-preview-container" class="w-40 h-40 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden border-4 border-dashed border-blue-400 shadow-inner">
-                <i class="ph ph-camera text-5xl text-gray-400"></i>
-                <img id="profile-preview-img" class="hidden w-full h-full object-cover">
-            </div>
-            <div class="absolute bottom-1 right-1 bg-blue-600 p-3 rounded-full text-white border-4 border-white shadow-md">
-                <i class="ph ph-plus font-bold text-lg"></i>
-            </div>
-            <input type="file" id="profile-upload" accept="image/*" class="hidden" onchange="Auth.handleImageUpload(event)">
-        </label>
-<label id="reg-id-box" for="reg-id">اسم المستخدم
-<input id="reg-id" type="text" dir="ltr" required minlength="2" maxlength="100" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" placeholder="اكتب اليوزر هنا" oninput="$('reg-id-error').textContent=''">
-<small>حرفان على الأقل · حروف إنجليزية وأرقام ونقطة وشرطة سفلية</small>
-<span id="reg-id-error" role="alert"></span></label>
-        <div class="w-full max-w-xs mb-6">
-            <p class="text-center text-gray-700 font-bold mb-3">اختر جنسك</p>
-            <div class="flex gap-4 justify-center">
-                <div id="gender-male" class="gender-option flex flex-col items-center p-4 rounded-2xl bg-gray-100 cursor-pointer btn-tap" onclick="App.selectGender('male')">
-                    <i class="ph-fill ph-gender-male text-4xl text-blue-600"></i>
-                    <span class="font-bold mt-1">ولد</span>
-                </div>
-                <div id="gender-female" class="gender-option flex flex-col items-center p-4 rounded-2xl bg-gray-100 cursor-pointer btn-tap" onclick="App.selectGender('female')">
-                    <i class="ph-fill ph-gender-female text-4xl text-pink-600"></i>
-                    <span class="font-bold mt-1">بنت</span>
-                </div>
-            </div>
-            <p id="gender-error" class="text-red-500 text-xs text-center mt-2 hidden">يرجى اختيار الجنس</p>
-        </div>
-
-        <button onclick="Auth.completeProfileSetup()" class="btn-tap w-full max-w-xs bg-xylo text-white font-bold py-4 rounded-xl shadow-lg">التالي</button>
-
-    </div>
+<section id="setup-profile-screen" class="hidden" dir="rtl" aria-labelledby="welcome-title">
+ <div class="portrait-shell">
+  <div class="portrait-brand">عراقگرام</div>
+  <h2 id="welcome-title">صورة حسابك</h2>
+  <p>اختَر صورة يعرفك بيها أصحابك.<br>تگدر تضيفها بعدين من ملفك الشخصي.</p>
+  <label class="portrait-pick" for="profile-upload">
+   <span class="portrait-circle">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" aria-hidden="true"><path d="M14 18h6l5-7h14l5 7h6a7 7 0 0 1 7 7v21a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7V25a7 7 0 0 1 7-7Z"/><circle cx="32" cy="35" r="11"/><circle cx="49" cy="25" r="1" fill="currentColor"/></svg>
+    <img id="profile-preview-img" hidden alt="معاينة صورة الحساب">
+    <span aria-hidden="true" id="portrait-mark">+</span>
+   </span>
+   <span id="pick-label">اختيار صورة</span>
+   <input id="profile-upload" type="file" accept="image/*" onchange="Auth.handleImageUpload(event)">
+  </label>
+  <div id="portrait-status" role="status" aria-live="polite"></div>
+  <div class="portrait-actions">
+   <button id="portrait-skip" onclick="Auth.completeProfileSetup(true)">تخطي</button>
+   <button id="portrait-next" disabled onclick="Auth.completeProfileSetup(false)">التالي</button>
+  </div>
+ </div>
+</section>
 
     <!-- 4. التطبيق الرئيسي -->
     <div id="main-app" class="hidden flex-1 flex flex-col h-screen w-full relative">
@@ -766,8 +741,8 @@ img {
                 <div class="mt-4 w-full px-4">
                     <div class="theme-card p-3 shadow-sm border border-[var(--border-color)] rounded-2xl w-full text-center flex flex-col gap-2">
                         <div class="pb-2 border-b border-[var(--border-color)]">
-                            <p class="text-sm font-bold dir-ltr inline-block theme-text" id="settings-username-display">@...</p>
-                            <p class="text-[9px] opacity-60 mt-0.5">اليوزر</p>
+<button type="button" class="theme-text" onclick="UI.openModal('edit-profile-modal');$('edit-username').focus()"><span id="settings-username-display" class="font-bold" dir="auto"></span><small class="block mt-1">اسم المستخدم · حرفان على الأقل</small></button>
+
                         </div>
                         <div class="pb-2 border-b border-[var(--border-color)]">
                             <p id="settings-bio-display" class="text-sm font-semibold whitespace-pre-wrap leading-tight inline-block theme-text">...</p>
@@ -921,10 +896,6 @@ img {
 
     <!-- نافذة تعديل الملاحظة المنبثقة -->
 
-
-
-
-
     <!-- نافذة تعديل الملف الشخصي -->
     <div id="edit-profile-modal" class="hidden fixed inset-0 theme-bg z-[70] flex flex-col modal-slide-in">
         <div class="p-4 border-b flex items-center gap-3 shadow-sm theme-card z-10">
@@ -946,8 +917,9 @@ img {
                     <input type="text" id="edit-name" class="w-full bg-transparent border-b border-gray-300 py-2 outline-none focus:border-blue-600 font-bold text-lg transition-colors theme-text">
                 </div>
                 <div>
-                    <label class="text-xs font-bold opacity-60 block mb-1">المعرف (مرة واحدة كل 10 أيام)</label>
-                    <input type="text" id="edit-username" class="w-full bg-transparent border-b border-gray-300 py-2 outline-none focus:border-blue-600 dir-ltr text-left font-mono text-lg transition-colors disabled:opacity-50 theme-text" oninput="this.value = this.value.replace(/[^a-zA-Z0-9_.]/g, '')">
+<label for="edit-username" class="text-sm font-bold theme-text block mb-1">اسم المستخدم (اختياري)</label>
+<small class="block mb-2 theme-text">حرفان على الأقل بالإنجليزية، ويمكنك استخدام الأرقام والنقطة والشرطة السفلية. يمكنك تغييره كل 10 أيام.</small>
+                    <input type="text" id="edit-username" minlength="2" maxlength="100" placeholder="username" autocomplete="off" class="w-full bg-transparent border-b border-gray-300 py-2 outline-none focus:border-blue-600 dir-ltr text-left font-mono text-lg transition-colors disabled:opacity-50 theme-text" oninput="this.value = this.value.replace(/[^a-zA-Z0-9_.]/g, '')">
                 </div>
                 <div>
                     <label class="text-xs font-bold opacity-60 block mb-1">النبذة</label>
@@ -1421,7 +1393,7 @@ img {
         </div>
         
         <div class="flex-1 overflow-y-auto smooth-scroll p-4">
-
+<p id="config-result" role="status" dir="rtl"></p>
 
             <div class="flex gap-2 mb-6">
 
@@ -1681,14 +1653,29 @@ img {
 .story-job>span{position:relative;width:49px;height:49px;border-radius:50%;isolation:isolate;display:grid;place-items:center;background:conic-gradient(#0ccab0 var(--done),#7896b750 0);color:white}
 .story-job>span:before,.story-job img{content:"";position:absolute;inset:3px;width:43px;height:43px;border-radius:50%;background:#15304c;object-fit:cover;z-index:-1;filter:brightness(.63)}
 .story-job.failed>span{background:#f05462}.story-job small{font-size:10px;font-weight:bold}
-#setup-profile-screen:not(.hidden){overflow-y:auto;justify-content:flex-start;padding-block:24px}
-#setup-profile-screen>*{flex-shrink:0}
-#setup-profile-screen h2{margin-top:auto}
-#setup-profile-screen>button{margin-bottom:auto}
-#reg-id-box{display:block;width:min(100%,320px);text-align:right;color:#24364a;font-weight:bold;margin-bottom:18px}
-#reg-id-box input{margin-top:6px;padding:12px 15px;width:100%;border:1px solid #9fb9cf!important;border-radius:14px;color:#142a42!important;background:#f5f9fe!important;font:18px monospace}
-#reg-id-box small{font-size:12px;color:#53708b}
-#reg-id-error{color:#be123c;display:block;font-size:13px}
+#setup-profile-screen{position:fixed;inset:0;z-index:60;overflow:auto;background:radial-gradient(ellipse at 90% 0,#0f4654,transparent 59%),radial-gradient(ellipse at 0 96%,#102e53,transparent 60%),#081420;color:white;text-align:center;padding: max(22px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
+#setup-profile-screen.hidden{display:none}
+.portrait-shell{width:min(100%,390px);margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.portrait-brand{font:900 19px/1.8 Cairo,Tahoma,sans-serif;color:#7ef4e1;margin-bottom:clamp(12px,5vh,55px)}
+#setup-profile-screen h2{font:bold clamp(26px,7vw,34px)/1.65 Cairo,Tahoma,sans-serif;color:white}
+#setup-profile-screen p{font-size:16px;line-height:1.85;color:#e0effc;margin:7px 0 0}
+.portrait-pick{display:grid;justify-items:center;gap:20px;cursor:pointer;position:relative;margin:clamp(23px,5vh,44px) auto 0;color:#84e5ff;font-weight:700}
+.portrait-circle{display:grid;place-items:center;position:relative;width:clamp(134px,42vw,176px);aspect-ratio:1;border:3px solid transparent;border-radius:50%;background:linear-gradient(150deg,#163653,#0d2336) padding-box,linear-gradient(135deg,#68edcf,#428dff) border-box;box-shadow:0 0 0 8px #7ce5ff0c,0 15px 45px #0004}
+.portrait-circle svg{width:43%;color:#c2f5ff}
+#profile-preview-img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#portrait-mark{position:absolute;bottom:0;right:0;border-radius:50%;display:grid;place-items:center;background:#65ebd0;color:#082037;border:4px solid #0c2032;width:46px;height:46px;font:700 26px/1 Arial}
+#profile-upload{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.portrait-pick:focus-within{outline:2px solid #8dffec;outline-offset:8px;border-radius:22px}
+#portrait-status{font-size:14px;min-height:44px;color:#8df4d9;margin-top:10px}
+#portrait-status[data-error="true"]{color:#ffc9c9}
+.portrait-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;direction:rtl;margin-top:clamp(4px,3vh,30px)}
+.portrait-actions button{min-height:54px;font-weight:700;font-size:17px;border-radius:18px}
+#portrait-skip{color:white;border:1px solid #7c9cb6;background:#162c40}
+#portrait-next{color:#061d2e;background:linear-gradient(120deg,#65bcff,#62efcb)}
+#portrait-next:disabled{color:#d1dfeb;background:#253b4e;cursor:not-allowed}
+#portrait-skip:disabled{opacity:.6}
+#config-result{padding:12px;margin-bottom:14px;background:#16bfa31c;border-radius:14px;font-size:14px}
+
 .ig-overlay{position:fixed;inset:0;z-index:1000000;display:flex;align-items:flex-end;justify-content:center;background:#0007;color:#f6faff;overscroll-behavior:contain}
 .ig-tray{display:flex;flex-direction:column;background:#15202e;width:min(100%,560px);max-height:88vh;max-height:88dvh;padding:10px 3px calc(10px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0;animation:ig-up .2s ease-out;box-shadow:0 -6px 28px #0003}
 @keyframes ig-up{from{transform:translateY(28px);opacity:.3}}
@@ -1787,11 +1774,11 @@ function dbError(e){
 }
 function profile(p){
  const settings={mentionPrivacy:'all',messagePrivacy:'all',photoVisibility:'all',bioVisibility:'all',mentionsCount:{},aliases:{}};
- for(const k of [...Object.keys(settings),'lastUsernameChange','lastGenderChange','birthDay','birthMonth','mentionPrivacy']){
+ for(const k of [...Object.keys(settings),'lastUsernameChange','birthDay','birthMonth','mentionPrivacy']){
   const v=p.settings?.[k]??p[k];if(v!==undefined)settings[k]=v==='none'||v==='friends'?'only_me':v;
  }
  return {...p,...settings,settings,name:p.name||p.Name||'مستخدم',username:p.username||p.userName||'',
- photo:p.photo||p.avatar||p.profileImage||App.getDefaultAvatar(),gender:p.gender||p.Gender||'male',
+ photo:p.photo||p.avatar||p.profileImage||App.getDefaultAvatar(),
  bio:p.bio||p.Bio||p.description||'',blockedUsers:p.blockedUsers||[],closeFriends:p.closeFriends||[]};
 }
 async function result(fn){
@@ -2309,8 +2296,8 @@ reports:[], banned:[], presence:{}, saved:new Set()
         window.currentManageNoteId = null;
         window.noteViewAuthorId = null; 
         window.replyingToMessage = null; 
-        window.selectedGender = null;
-        window.selectedEditGender = null;
+
+
         window.messagesLimit = 25;
         window.lastVisibleMessage = null;
         window.hasMoreMessages = true;
@@ -2569,7 +2556,7 @@ $('ig-audience').dataset.close=String(this.mode==='selected');$('ig-audience').a
   if(this.kind==='link'){if(!/^https?:\/\//i.test(text))text='https://'+text;try{new URL(text);}catch{return UI.showMessage('الرابط غير صالح');}}
   if(this.kind==='mention'){
    const u=await lookup(text);if(!u||!IQ.allowed(u,'mentionPrivacy'))return UI.showMessage('اليوزر غير موجود أو لا يسمح بالمنشن');
-   text='@'+u.username;
+   text=(u.username?'@'+u.username:'');
   }
   this.remember();const l=this.edit||{kind:this.kind,x:50,y:50,s:1};
   Object.assign(l,{text,ink:this.ink,paper:this.paper,font:$('font').value});
@@ -2613,7 +2600,7 @@ $('ig-audience').dataset.close=String(this.mode==='selected');$('ig-audience').a
    if(!id||!u||id===currentUser.uid||App.isBlocked(id)||u.blockedUsers?.includes(currentUser.uid))continue;
    if(q&&!(u.name+' '+u.username).toLowerCase().includes(q))continue;
    const on=this.draft.has(id);
-   const el=personRow(u,'@'+u.username,[[on?'✓ محدد':'إضافة',()=>{
+   const el=personRow(u,(u.username?'@'+u.username:''),[[on?'✓ محدد':'إضافة',()=>{
     if(on)this.draft.delete(id);else this.draft.set(id,u);
     const top=box.scrollTop;this.paintCircle();box.scrollTop=top;
    }]]);
@@ -2636,10 +2623,6 @@ $('ig-audience').dataset.close=String(this.mode==='selected');$('ig-audience').a
   this.mode=this.nextMode;this.selected=this.nextSelected;$('story-privacy-modal').hidden=true;this.draw();
  }
 };
-
-
-
-
 
         window.Mentions = {
             activeInput: null,
@@ -2686,7 +2669,7 @@ validIds = App.contacts();
                 let results = Object.values(Memory.users).filter(u => 
                     u.uid !== currentUser.uid && 
 
-                    validIds.includes(u.uid) &&
+                    !!u.username && validIds.includes(u.uid) &&
 IQ.allowed(u,'mentionPrivacy') &&
                     (u.username.toLowerCase().includes(query) || u.name.toLowerCase().includes(query))
                 );
@@ -2706,7 +2689,7 @@ IQ.allowed(u,'mentionPrivacy') &&
                         <img src="${u.photo || App.getDefaultAvatar()}" class="w-8 h-8 rounded-full object-cover border border-[var(--border-color)] shadow-sm">
                         <div>
                             <div class="font-bold text-sm theme-text">${u.name}</div>
-                            <div class="text-[10px] opacity-60 theme-text">@${u.username}</div>
+                            <div class="text-[10px] opacity-60 theme-text">${u.username?'@'+u.username:''}</div>
                         </div>
                     `;
                     item.onmousedown = (e) => {
@@ -2860,7 +2843,7 @@ if(tabId==='contacts') App.renderContacts();
                 if (modalId === 'profile-modal' && (data === 'SYSTEM' || data === 'SUPPORT')) {
                     return; 
                 }
-if(modalId==='admin-panel-modal'){if(!App.owner())return UI.showMessage('يلزم حساب المالك ببريد موثّق');App.startAdmin();}
+if(modalId==='admin-panel-modal'){if(!App.owner())return UI.showMessage('هذه اللوحة خاصة بالمالك');App.startAdmin();}
 if(modalId==='create-note-modal')Studio.init();
 
                 const modal = document.getElementById(modalId);
@@ -2907,21 +2890,14 @@ document.getElementById('edit-birth-month').value = currentUser.birthMonth || ''
                     usernameInput.value = currentUser.username || '';
                     const tenDaysInMs = 10 * 24 * 60 * 60 * 1000;
                     const lastChange = currentUser.lastUsernameChange || 0;
-                    if (Date.now() - lastChange < tenDaysInMs) {
+                    if (currentUser.username && Date.now() - lastChange < tenDaysInMs) {
                         usernameInput.disabled = true;
                         UI.showMessage('تغيير المعرف معطل مؤقتاً (مرة كل 10 أيام)');
                     } else {
                         usernameInput.disabled = false;
                     }
                     
-                    window.selectedEditGender = currentUser.gender || 'male';
-                    document.getElementById('edit-gender-male')?.classList.remove('selected');
-                    document.getElementById('edit-gender-female')?.classList.remove('selected');
-                    if(currentUser.gender === 'male') {
-                        document.getElementById('edit-gender-male')?.classList.add('selected');
-                    } else {
-                        document.getElementById('edit-gender-female')?.classList.add('selected');
-                    }
+
                 } else if (modalId === 'privacy-modal') {
 
                 document.getElementById('priv-msgs').value = currentUser.messagePrivacy || 'all';
@@ -2995,7 +2971,7 @@ window.currentChatUserId=null;window.isSupportChatActive=false;
                 }
             },
             
-            openProfileByUsername: async (username) => {
+            openProfileByUsername: async (username) => {if(!username)return;
                 let u = Object.values(Memory.users).find(user => user.username === username);
 
                 if (!u) {
@@ -3018,7 +2994,22 @@ u = data.uid===currentUser.uid?currentUser:await IQ.hydrate(data);
             }
         };
 
-        let tempPhotoBase64 = null;
+                window.reactionClicks = 0;
+window.reactionTimer = null;
+
+window.handleReactBtnClick = (emoji, btnElement) => {
+    window.reactionClicks++;
+    if (window.reactionClicks === 1) {
+        window.reactionTimer = setTimeout(() => {
+            window.reactionClicks = 0;
+            App.selectReaction(emoji); // ضغطة واحدة: إرسال التفاعل العادي
+        }, 250);
+    } else if (window.reactionClicks === 2) {
+        clearTimeout(window.reactionTimer);
+        window.reactionClicks = 0;
+        App.setDefaultReaction(emoji, btnElement); // ضغطتين: تعيين كافتراضي وتحديث الواجهة فوراً
+    }
+};
 
 window.Auth={
             init: async () => {
@@ -3089,7 +3080,7 @@ try {
  if(snap.exists()){
   userData=profile({...snap.data(),uid:user.uid,email:user.email});
 await IQ.myFields(userData);
-if(!userData.username){Auth.setupHandle(userData);return;}
+
 
  }
  else if(snap.metadata.fromCache) throw Error('offline');
@@ -3111,7 +3102,7 @@ if(userParam){
                             }
                         } else {
                             window.currentUser = null; 
-Auth.setupHandle(null);
+Auth.setupPhoto();
                         }
                     } else {
                         window.currentUser = null;
@@ -3288,116 +3279,85 @@ try{localStorage.setItem('zailo_name_'+cred.user.uid,name);}catch{} await update
                 window.location.reload();
             },
             
-            handleImageUpload: (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                
-Auth.photoBusy=true;
-const failed=()=>{Auth.photoBusy=false;UI.showMessage('تعذّر قراءة الصورة، اختر صورة ثانية');};
-const reader=new FileReader();reader.onerror=failed;reader.onabort=failed;
-                reader.onload = (event) => {
-                    const img = new Image();
-img.onerror=failed;
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        const MAX_WIDTH = 400; const MAX_HEIGHT = 400;
-                        let width = img.width; let height = img.height;
-
-                        if (width > height) {
-                            if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
-                        } else {
-                            if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
-                        }
-                        canvas.width = width; canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        
-                        tempPhotoBase64 = canvas.toDataURL('image/jpeg', 0.6);
-Auth.photoBusy=false;
-                        
-                        document.getElementById('profile-preview-img').src = tempPhotoBase64;
-                        document.getElementById('profile-preview-img').classList.remove('hidden');
-                    }
-                    img.src = event.target.result;
-                }
-                reader.readAsDataURL(file);
-            },
-setupHandle:old=>{
- Auth.oldProfile=old;
- $('reg-id').value='';$('reg-id-error').textContent='';
- $('reg-heading').textContent=old?'اختر اسم المستخدم':'أكمل حسابك';
- const box=$('reg-id-box');
- for(const node of Array.from($('setup-profile-screen').children))if(![box,$('reg-heading')].includes(node)&&node.tagName!=='BUTTON')node.hidden=!!old;
- UI.showScreen('setup-profile-screen');
-},
-            completeProfileSetup: async () => {
-const account=auth.currentUser;
-if(!account?.email || account.isAnonymous)return UI.showScreen('auth-screen');
-if(Auth.saving)return;
-if(Auth.photoBusy)return UI.showMessage('انتظر اكتمال تحميل الصورة');
-const candidate=$('reg-id').value.trim().replace(/^@/,'').toLowerCase();
-if(!/^[a-z0-9_.]{2,100}$/.test(candidate)){
- $('reg-id-error').textContent='اكتب يوزر من حرفين على الأقل بالحروف الإنجليزية أو الأرقام أو النقطة أو الشرطة السفلية';
- $('reg-id').focus();return;
-}
-if(Auth.oldProfile?.uid===account.uid){
- Auth.saving=true;
- try{
- const updated=await saveIdentity('users',account.uid,{username:candidate});
- if(auth.currentUser?.uid!==account.uid)return;
- window.currentUser={...Auth.oldProfile,username:updated.username};Memory.users[account.uid]=currentUser;
- Auth.oldProfile=null;document.body.classList.add('dark-theme');App.startCore();
- }catch(e){$('reg-id-error').textContent=dbError(e);}finally{Auth.saving=false;}
- return;
-}
-                if(!window.selectedGender) {
-                    document.getElementById('gender-error').classList.remove('hidden');
-                    return;
-                }
-                
-Auth.saving=true;
-try{
- if(!navigator.onLine)return UI.showMessage('اتصل بالإنترنت وأعد المحاولة');UI.showMessage('جاري حفظ الحساب...');
- const uid=account.uid,email=account.email;
- const name=(window.tempRegData?.uid===uid && tempRegData.name)||account.displayName||savedName(uid)||document.getElementById('reg-name').value.trim()||email.split('@')[0];
- const photoUrl=tempPhotoBase64||App.getDefaultAvatar();
- 
-
-                const now = Date.now();
-
-                // 1. تجهيز البيانات
-                const profileData = {
-                    uid: uid,
-                    name: name,
-
-                    photo: photoUrl,
-                    bio: '',
-                    gender: window.selectedGender,
-                    lastActive: now,
-                    blockedUsers: [],
-                    closeFriends: [],
-                    settings: {
-
-                        messagePrivacy: 'all',
-                        lastUsernameChange: 0,
-                        lastGenderChange: 0,
-                        mentionsCount: {}
-                    },
-
-                };
-const saved=await saveIdentity('users',uid,{...profileData,username:candidate},true);
-if(auth.currentUser?.uid!==uid)return;
-window.currentUser=profile({...saved,uid,email});
-Memory.users[uid]=currentUser;
-try{localStorage.removeItem('zailo_name_'+uid);}catch{}
-window.tempRegData=null; tempPhotoBase64=null;
-document.body.classList.add('dark-theme');
-App.startCore(); UI.showMessage('تم حفظ الحساب بنجاح');
-} catch(e){ console.error(e);if(e.code==='taken'){$('reg-id-error').textContent=dbError(e);$('reg-id').focus();}else UI.showMessage(dbError(e)); }finally{Auth.saving=false;}
-
-
-                } 
-            },
+ setupPhoto(){
+  Auth.photoSeq=(Auth.photoSeq||0)+1;Auth.photoTask?.cancel();Auth.photoTask=null;
+  Auth.photoReady=null;Auth.saving=false;
+  $('profile-upload').value='';$('profile-preview-img').hidden=true;
+  $('profile-preview-img').removeAttribute('src');
+  Auth.photoStatus('');
+  UI.showScreen('setup-profile-screen');
+ },
+ photoStatus(msg,error=false){
+  $('portrait-status').textContent=msg;$('portrait-status').dataset.error=String(error);
+  $('portrait-next').disabled=!!Auth.saving||!Auth.photoReady;
+  $('portrait-skip').disabled=!!Auth.saving;$('profile-upload').disabled=!!Auth.saving;
+  $('pick-label').textContent=Auth.photoReady?'تغيير الصورة':'اختيار صورة';
+  $('portrait-mark').textContent=Auth.photoReady?'✓':'+';
+ },
+ async handleImageUpload(e){
+  const input=e.target,file=input.files?.[0],uid=auth.currentUser?.uid;input.value='';
+  if(!file||!uid||Auth.saving)return;
+  const seq=++Auth.photoSeq,live=()=>seq===Auth.photoSeq&&uid===auth.currentUser?.uid;
+  Auth.photoTask?.cancel();Auth.photoTask=null;
+  if(Auth.photoReady)deleteObject(Auth.photoReady.dest).catch(console.warn);
+  Auth.photoReady=null;
+  const preview=$('profile-preview-img');preview.hidden=true;
+  Auth.photoStatus('جاري تجهيز الصورة…');
+  if(!file.type.startsWith('image/')||!file.size)return Auth.photoStatus('اختَر ملف صورة صالح.',true);
+  const src=URL.createObjectURL(file);
+  let dest,uploaded=false;
+  try{
+   const img=new Image();
+   await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=src});
+   if(!live())return;
+   const w=img.naturalWidth,h=img.naturalHeight;
+   if(!(w&&h))throw Error('image');
+   const scale=Math.min(1,640/Math.max(w,h)),c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+   const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+   const blob=await new Promise(done=>c.toBlob(done,'image/jpeg',.84));
+   if(!live())return;
+   if(!blob?.size)throw Error('image');
+   preview.src=c.toDataURL('image/jpeg',.84);preview.hidden=false;
+   Auth.photoStatus('جاري رفع الصورة…');
+   dest=ref(storage,'zailo/'+uid+'/profiles/'+doc(table('users')).id+'.jpg');
+   const task=Auth.photoTask=uploadBytesResumable(dest,blob,{contentType:'image/jpeg'});
+   task.on('state_changed',s=>{if(live())Auth.photoStatus('جاري الرفع '+Math.floor(s.bytesTransferred*100/Math.max(1,s.totalBytes))+'٪')},()=>{});
+   await task;uploaded=true;
+   const url=await getDownloadURL(dest);
+   if(!live()){deleteObject(dest).catch(console.warn);return}
+   Auth.photoReady={uid,url,dest};Auth.photoStatus('تم رفع الصورة بنجاح');
+  }catch(err){
+   if(uploaded)deleteObject(dest).catch(console.warn);
+   if(live()){preview.hidden=true;Auth.photoStatus(dest?'تعذّر رفع الصورة. جرّب مرّة ثانية أو اضغط تخطي.':'تعذّر فتح الصورة. اختَر صورة ثانية.',true)}
+  }finally{URL.revokeObjectURL(src);if(live())Auth.photoTask=null}
+ },
+ async completeProfileSetup(skip=false){
+  const account=auth.currentUser;
+  if(!account?.email||account.isAnonymous)return UI.showScreen('auth-screen');
+  const {uid,email}=account,ready=Auth.photoReady;
+  if(Auth.saving||(!skip&&ready?.uid!==uid))return;
+  if(!navigator.onLine)return Auth.photoStatus('اتصل بالإنترنت وحاول مرّة ثانية.',true);
+  Auth.saving=true;++Auth.photoSeq;Auth.photoTask?.cancel();Auth.photoTask=null;
+  Auth.photoStatus('جاري حفظ الحساب…');
+  try{
+   const name=(window.tempRegData?.uid===uid&&tempRegData.name)||account.displayName||savedName(uid)||$('reg-name').value.trim()||email.split('@')[0];
+   const data={uid,name,photo:skip?'':ready.url,bio:'',blockedUsers:[],lastActive:Date.now(),closeFriends:[],settings:{messagePrivacy:'all',lastUsernameChange:0,mentionsCount:{}}};
+   const dest=record('users',uid);
+   const saved=await runTransaction(db,async tx=>{
+    const exists=await tx.get(dest);
+    if(exists.exists())return exists.data();
+    tx.set(dest,data);return data;
+   });
+   if(auth.currentUser?.uid!==uid)return;
+   if(ready&&ready.url!==saved.photo)deleteObject(ready.dest).catch(console.warn);
+   window.currentUser=profile({...saved,uid,email});Memory.users[uid]=currentUser;
+   Auth.photoReady=null;window.tempRegData=null;try{localStorage.removeItem('zailo_name_'+uid)}catch{}
+   document.body.classList.add('dark-theme');App.startCore();
+  }catch(err){Auth.saving=false;Auth.photoStatus(dbError(err),true)}
+  finally{Auth.saving=false}
+ }
+};
 
         window.App = {
             getDefaultAvatar: () => "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239ca3af'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>",
@@ -3682,17 +3642,6 @@ sendAttachment:async()=>{
                 }
             },
 
-            selectGender: (gender) => {
-                window.selectedGender = gender;
-                document.getElementById('gender-error').classList.add('hidden');
-                document.getElementById('gender-male').classList.remove('selected');
-                document.getElementById('gender-female').classList.remove('selected');
-                if(gender === 'male') {
-                    document.getElementById('gender-male').classList.add('selected');
-                } else {
-                    document.getElementById('gender-female').classList.add('selected');
-                }
-            },
             
             lastBackPressTime: 0,
             
@@ -3854,9 +3803,9 @@ closeVisitorsPage:()=>{clearInterval(App.visitTimer);$('visitors-page').classLis
 
 showMySettingsOptions: () => {
                 if (window.event) window.event.stopPropagation();
-                const myEmail = (window.currentUser && window.currentUser.email) || (auth.currentUser && auth.currentUser.email) || "";
-                const adminEmail = window.MASTER_EMAIL ? window.MASTER_EMAIL.toLowerCase().trim() : "";
-                const isMaster = myEmail.toLowerCase().trim() === adminEmail;
+const isMaster=App.owner();
+
+
                 
                 const modal = document.getElementById('action-modal');
                 const content = document.getElementById('action-modal-content');
@@ -4080,40 +4029,6 @@ sendPushNotification:(targetUid,title,message)=>{
                 }
             },
 
-            selectEditGender: (gender) => {
-                const sixtyDaysInMs = 60 * 24 * 60 * 60 * 1000;
-                const lastChange = currentUser.lastGenderChange || 0;
-                if (Date.now() - lastChange < sixtyDaysInMs && gender !== currentUser.gender) {
-                    UI.showMessage('يمكنك تغيير الجنس مرة واحدة كل 60 يوم');
-                    return;
-                }
-                
-                window.reactionClicks = 0;
-window.reactionTimer = null;
-
-window.handleReactBtnClick = (emoji, btnElement) => {
-    window.reactionClicks++;
-    if (window.reactionClicks === 1) {
-        window.reactionTimer = setTimeout(() => {
-            window.reactionClicks = 0;
-            App.selectReaction(emoji); // ضغطة واحدة: إرسال التفاعل العادي
-        }, 250);
-    } else if (window.reactionClicks === 2) {
-        clearTimeout(window.reactionTimer);
-        window.reactionClicks = 0;
-        App.setDefaultReaction(emoji, btnElement); // ضغطتين: تعيين كافتراضي وتحديث الواجهة فوراً
-    }
-};
-                
-                window.selectedEditGender = gender;
-                document.getElementById('edit-gender-male')?.classList.remove('selected');
-                document.getElementById('edit-gender-female')?.classList.remove('selected');
-                if(gender === 'male') {
-                    document.getElementById('edit-gender-male')?.classList.add('selected');
-                } else {
-                    document.getElementById('edit-gender-female')?.classList.add('selected');
-                }
-            },
             
             
 
@@ -4134,15 +4049,8 @@ startCore: () => {
                 UI.showScreen('main-app');$('admin-panel-btn').classList.toggle('hidden',!App.owner());
                 App.updateUIWithUserData();
 App.setupListeners();
-if(App.owner()){
- const cfg=release.ref();
- runTransaction(db,async tx=>{
-  const snap=await tx.get(cfg);
-  if(snap.exists())return;
-  const legacy=await tx.get(record('config','release'));
-  tx.set(cfg,{required_version:Number(legacy.data()?.minCode)||1});
- }).catch(console.warn);
-}
+App.ensureVersion();
+
                 
                 // 🟢 نظام ذكي: عند تشغيل أي فيديو، يتم إيقاف باقي الفيديوهات تلقائياً
                 document.addEventListener('play', function(e){
@@ -4194,7 +4102,7 @@ document.getElementById('nav-photo').src=photo;
                 
                 const avatarNote = document.getElementById('current-user-avatar-note');
                 if (avatarNote) avatarNote.src = photo;
-$('pref-img').src=photo;$('pref-name').textContent=currentUser.name;$('pref-tag').textContent='@'+currentUser.username;$('pref-ver').textContent='عراقگرام  ·  '+CURRENT_APP_VERSION;
+$('pref-img').src=photo;$('pref-name').textContent=currentUser.name;$('pref-tag').textContent=currentUser.username?'@'+currentUser.username:'بدون يوزر';$('pref-ver').textContent='عراقگرام  ·  '+CURRENT_APP_VERSION;
                 
 
 
@@ -4206,7 +4114,7 @@ $('pref-img').src=photo;$('pref-name').textContent=currentUser.name;$('pref-tag'
                 if (settingsName) settingsName.innerText = currentUser.name;
                 
                 const settingsUser = document.getElementById('settings-username-display');
-                if (settingsUser) settingsUser.innerText = '@' + currentUser.username;
+                if (settingsUser) settingsUser.innerText = currentUser.username?'@'+currentUser.username:'إضافة اسم مستخدم';
                 
                 const settingsBio = document.getElementById('settings-bio-display');
                 if (settingsBio) settingsBio.innerText = currentUser.bio || 'لا توجد نبذة';
@@ -4233,7 +4141,7 @@ updateLastActive:async (offline=false)=>{
             setupListeners: async () => {
                 const uid = currentUser.uid;
                 const userEmail = (window.currentUser && window.currentUser.email) || '';
-                const isMaster = userEmail && window.MASTER_EMAIL && (userEmail.toLowerCase().trim() === window.MASTER_EMAIL.toLowerCase().trim());
+const isMaster=App.owner();
 window.localReadMsgs=new Set();
                 const chatContainer = document.getElementById('chat-messages-container');
                 const scrollTools = document.getElementById('floating-chat-tools');
@@ -4343,7 +4251,7 @@ renderContacts:()=>{
   el.innerHTML='<button class="z-person-info"><img alt=""><span><strong></strong><small dir="ltr"></small></span></button><button class="z-msg" aria-label="مراسلة"><i class="ph ph-chat-circle-text"></i></button><button class="z-remove" aria-label="إزالة جهة الاتصال"><i class="ph ph-user-minus"></i></button>';
   el.querySelector('img').src=u.photoVisibility==='only_me'?App.getDefaultAvatar():u.photo||App.getDefaultAvatar();
   el.querySelector('strong').textContent=App.getUserName(u.uid);
-  el.querySelector('small').textContent='@'+u.username;
+  el.querySelector('small').textContent=(u.username?'@'+u.username:'');
   el.firstElementChild.onclick=()=>UI.openModal('profile-modal',u.uid);
   const chat=el.querySelector('.z-msg');
 chat.hidden=!IQ.allowed(u,'messagePrivacy');
@@ -4358,7 +4266,24 @@ chat.hidden=!IQ.allowed(u,'messagePrivacy');
  }
 },
 
-owner:()=>auth.currentUser?.emailVerified===true&&auth.currentUser.email?.toLowerCase()===window.MASTER_EMAIL.toLowerCase(),
+owner:()=>!!auth.currentUser&&!auth.currentUser.isAnonymous&&auth.currentUser.email?.toLowerCase()===window.MASTER_EMAIL,
+ensureVersion(){
+ if(!App.owner()||App.checkingConfig||App.configReady)return;
+ App.checkingConfig=true;
+ const info=$('config-result');
+ info.textContent='جاري فحص إعداد الإصدار…';
+ runTransaction(db,async tx=>{
+  const cfg=release.ref(),snap=await tx.get(cfg);
+  if(snap.exists()&&Number.isSafeInteger(snap.data().required_version)&&snap.data().required_version>0)return snap.data().required_version;
+  const legacy=await tx.get(record('config','release'));
+  const old=Number(legacy.data()?.minCode);
+  const value=Number.isSafeInteger(old)&&old>0?old:1;
+  tx.set(cfg,{required_version:value},{merge:true});
+  return value;
+ }).then(v=>{App.configReady=true;info.textContent='إعداد الإصدار محفوظ في system_settings · الحد الأدنى '+v})
+ .catch(e=>{console.error(e);info.textContent='تعذّر حفظ إعداد الإصدار. راجع قواعد Firestore والاتصال، ثم افتح اللوحة من جديد.'})
+ .finally(()=>{App.checkingConfig=false});
+},
 day:t=>Math.floor((t+10800000)/86400000),
 
 
@@ -4504,7 +4429,7 @@ if((await createRow('reports',newReport)).error)return;
 
 startAdmin:()=>{
  if(!App.owner())return;
- App.switchAdminTab('reports');
+App.ensureVersion();App.switchAdminTab('reports');
  if(IQ.adminLive)return;
  IQ.adminLive=true;
  for(const t of ['reports','banned']){
@@ -4568,7 +4493,7 @@ searchUsersForBan:()=>{
  if(!results.length)box.textContent='اكتب اليوزر كاملاً';
  for(const x of results){
  const blocked=Memory.banned.some(b=>b.id===x.uid);
- box.append(personRow(x,'@'+x.username,[[blocked?'إلغاء الحظر':'حظر',()=>App.moderate(x.uid,blocked?'undo':'processed')]]));
+ box.append(personRow(x,(x.username?'@'+x.username:''),[[blocked?'إلغاء الحظر':'حظر',()=>App.moderate(x.uid,blocked?'undo':'processed')]]));
  }
  },500);
 },
@@ -5066,7 +4991,7 @@ await loadPeople(viewers);
                             <img src="${u.photo || App.getDefaultAvatar()}" class="w-11 h-11 rounded-full object-cover border border-gray-100 shadow-sm">
                             <div class="flex flex-col">
                                 <span class="font-bold theme-text">${u.name}</span>
-                                <span class="text-[10px] opacity-50">@${u.username}</span>
+                                <span class="text-[10px] opacity-50">${u.username?'@'+u.username:''}</span>
                             </div>
                         `;
                         container.appendChild(el);
@@ -5383,7 +5308,7 @@ const mappedU = profile(u);
                                 <img src="${u.photo || App.getDefaultAvatar()}" class="w-12 h-12 rounded-full object-cover border border-gray-200">
                                 <div class="flex-1">
                                     <h4 class="font-bold theme-text flex items-center gap-1">${u.name}</h4>
-                                    <p class="text-xs opacity-60 font-medium">@${u.username}</p>
+                                    <p class="text-xs opacity-60 font-medium">${u.username?'@'+u.username:''}</p>
                                 </div>
                                 <span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-1 rounded-lg font-bold">شخص</span>
                             `;
@@ -5425,7 +5350,7 @@ canSeeBio=IQ.allowed(u,'bioVisibility');
                 }
                 document.getElementById('vp-name').innerText = App.getUserName(uid);
                 document.getElementById('profile-options-btn').onclick = () => App.showProfileOptions(uid);
-                document.getElementById('vp-username').innerText = '@' + u.username;
+                document.getElementById('vp-username').innerText = (u.username?'@'+u.username:'');
                 
                 document.getElementById('vp-bio').innerText = canSeeBio ? (u.bio || 'لا توجد نبذة') : 'مخفي بسبب إعدادات الخصوصية 🔒';
                 document.getElementById('vp-image').src = canSeePhoto ? (u.photo || App.getDefaultAvatar()) : App.getDefaultAvatar();
@@ -5446,14 +5371,14 @@ canSeeBio=IQ.allowed(u,'bioVisibility');
                     }
                 }
                 const userContainer = document.getElementById('vp-username-container');
-                if(userContainer) {
+if(userContainer)userContainer.hidden=!u.username; if(userContainer&&u.username){
                     let userPressTimer;
                     let isUserLongPress = false;
                     userContainer.onmousedown = userContainer.ontouchstart = (e) => {
                         isUserLongPress = false;
                         userPressTimer = setTimeout(() => {
                             isUserLongPress = true;
-                            App.copyText('@' + u.username);
+                            App.copyText((u.username?'@'+u.username:''));
                         }, 400); 
                     };
                     userContainer.onmouseup = userContainer.ontouchend = userContainer.ontouchcancel = userContainer.onmouseleave = () => {
@@ -5461,7 +5386,7 @@ canSeeBio=IQ.allowed(u,'bioVisibility');
                     };
                     userContainer.oncontextmenu = (e) => {
                         e.preventDefault();
-                        App.copyText('@' + u.username);
+                        App.copyText((u.username?'@'+u.username:''));
                     };
                 }
                 const isOnline = App.isOnline(u.lastActive,u);
@@ -5486,7 +5411,7 @@ const canMessage=IQ.allowed(u,'messagePrivacy');
                 const iconClass = "text-2xl";
                 const textClass = "text-[11px] font-bold mt-1";
                 if (isMe) {
-                    actionContainer.innerHTML = `
+actionContainer.innerHTML = !u.username?'':`
                         <button onclick="copyProfileLink('${u.username}')" class="${btnClass} w-24">
                             <i class="ph ph-copy ${iconClass} text-blue-500"></i><span class="${textClass}">نسخ الرابط</span>
                         </button>
@@ -6326,7 +6251,7 @@ IQ.gate();
                 const container = document.getElementById('chat-messages-container');
                 
                 const userEmail = (window.currentUser && window.currentUser.email) || (auth.currentUser ? auth.currentUser.email : '');
-                const isMaster = userEmail && window.MASTER_EMAIL && (userEmail.toLowerCase().trim() === window.MASTER_EMAIL.toLowerCase().trim());
+const isMaster=App.owner();
                 
                 let msgs = [];
 
@@ -7061,9 +6986,14 @@ return !error&&!!data?.length;
                 const bDay = parseInt(document.getElementById('edit-birth-day').value);
                 const bMonth = parseInt(document.getElementById('edit-birth-month').value);
                 
-                if(!name || (!username && !usernameInput.disabled)) return UI.showMessage('الاسم والمعرف مطلوبان');
-                if(!usernameInput.disabled && username.length < 2) return UI.showMessage('المعرف يجب أن يكون حرفين على الأقل');
-if(!usernameInput.disabled&&username!==currentUser.username&&!/^[a-z0-9_.]{2,100}$/.test(username))return UI.showMessage('تحقق من صيغة اليوزر');
+if(!name)return UI.showMessage('اكتب الاسم');
+if(!usernameInput.disabled&&username!==currentUser.username){
+ if(!username&&currentUser.username)return UI.showMessage('اكتب يوزر جديد حتى تغيّر اليوزر الحالي');
+ if(username.length<2)return UI.showMessage('اسم المستخدم لازم يكون حرفين على الأقل');
+ if(!/^[a-z0-9_.]{2,100}$/.test(username))return UI.showMessage('تحقق من صيغة اليوزر');
+}
+
+
                 UI.showMessage('جاري الحفظ...');
                 
                 let settingsUpdates = { ...currentUser.settings }; 
@@ -7073,23 +7003,16 @@ if(!usernameInput.disabled&&username!==currentUser.username&&!/^[a-z0-9_.]{2,100
                     settingsUpdates.birthMonth = bMonth;
                 }
 
-                if(!usernameInput.disabled && username !== currentUser.username) {
+                if(!usernameInput.disabled && username && username !== currentUser.username) {
                     const tenDaysInMs = 10 * 24 * 60 * 60 * 1000;
                     const lastChange = currentUser.lastUsernameChange || 0;
-                    if (Date.now() - lastChange < tenDaysInMs) return UI.showMessage('عذراً، يمكنك تغيير المعرف مرة واحدة فقط كل 10 أيام');
+                    if (currentUser.username && Date.now() - lastChange < tenDaysInMs) return UI.showMessage('عذراً، يمكنك تغيير المعرف مرة واحدة فقط كل 10 أيام');
 
 
 
                     settingsUpdates.lastUsernameChange = Date.now();
                 }
                 
-                if(window.selectedEditGender && window.selectedEditGender !== currentUser.gender) {
-                    const sixtyDaysInMs = 60 * 24 * 60 * 60 * 1000;
-                    const lastChange = currentUser.lastGenderChange || 0;
-                    if (Date.now() - lastChange >= sixtyDaysInMs) {
-                        settingsUpdates.lastGenderChange = Date.now();
-                    }
-                }
 
                 const changes = {
                     name: name,
@@ -7097,7 +7020,7 @@ if(!usernameInput.disabled&&username!==currentUser.username&&!/^[a-z0-9_.]{2,100
                     settings: settingsUpdates
                 };
                 if (!usernameInput.disabled && username !== currentUser.username) changes.username = username;
-                if (window.selectedEditGender && window.selectedEditGender !== currentUser.gender) changes.gender = window.selectedEditGender;
+
 
                 if(window.tempEditPhoto) {
                     const blob = await (await fetch(window.tempEditPhoto)).blob();
@@ -7108,7 +7031,7 @@ if(!usernameInput.disabled&&username!==currentUser.username&&!/^[a-z0-9_.]{2,100
 const {error}=await change('users',currentUser.uid,changes);
                 if (error) {
                     console.error("Profile update error:", error);
-                    return UI.showMessage('حدث خطأ أثناء حفظ الملف الشخصي');
+return UI.showMessage(error.code==='taken'?'هذا اليوزر مستخدم، اختَر غيره':dbError(error));
                 }
 
                 Object.assign(currentUser, changes);
@@ -7165,7 +7088,7 @@ Object.assign(currentUser,settingsUpdates);currentUser.settings=settingsUpdates;
         };
 
         // دالة نسخ الرابط
-        window.copyProfileLink = (username) => {
+        window.copyProfileLink = (username) => {if(!username)return UI.showMessage('أضف اسم مستخدم أولاً');
             const link = `${window.location.origin}${window.location.pathname}?user=${username}`;
             navigator.clipboard.writeText(link).then(() => {
                 UI.showMessage('تم نسخ رابط الملف الشخصي');
@@ -7301,7 +7224,7 @@ const release={
  error(){if(this.locked)return;$('gate-title').textContent='تعذّر التحقق من الإصدار';$('gate-copy').textContent='تأكد من الاتصال وأعد فتح التطبيق';$('play-link').hidden=true;$('mandatory').hidden=false;},
  ref(){return doc(db,'system_settings','app_version')},
  apply(d){
-  this.minimum=Number(d?.required_version)||1;
+  this.minimum=Number(d?.required_version)||1;if(App.configReady)$('config-result').textContent='إعداد الإصدار محفوظ في system_settings · الحد الأدنى '+this.minimum;
   if(this.minimum>CURRENT_APP_VERSION){this.locked=true;
    $('gate-title').textContent='تحديث جديد بانتظارك';
    $('gate-copy').textContent='نسختك '+CURRENT_APP_VERSION+' قديمة. حدّث عراقگرام من المتجر حتى تكمل محادثاتك.';
