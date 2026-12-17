@@ -656,7 +656,7 @@ img {
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 3.1Q10.2 1.6 12 1.6T14.1 3.1Q14.6 5.2 16.7 4.1Q18.1 3.4 19.4 4.7T19.9 7.3Q18.8 9.4 20.9 9.9Q22.4 10.2 22.4 12T20.9 14.1Q18.8 14.6 19.9 16.7Q20.6 18.1 19.3 19.4T16.7 19.9Q14.6 18.8 14.1 20.9Q13.8 22.4 12 22.4T9.9 20.9Q9.4 18.8 7.3 19.9Q5.9 20.6 4.6 19.3T4.1 16.7Q5.2 14.6 3.1 14.1Q1.6 13.8 1.6 12T3.1 9.9Q5.2 9.4 4.1 7.3Q3.4 5.9 4.7 4.6T7.3 4.1Q9.4 5.2 9.9 3.1Z"/><circle cx="12" cy="12" r="3.7"/></svg>
  <span>الإعدادات</span></button>
  <button data-tab="contacts" class="nav-btn" onclick="UI.switchTab('contacts')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2"/><circle cx="12" cy="9.5" r="3.55"/><path d="M5.3 19.5C6 13.6 18 13.6 18.7 19.5"/></svg><span>جهات الاتصال</span></button>
- <button data-tab="messages" aria-current="page" class="nav-btn" onclick="Dock.clear();UI.switchTab('messages')">
+ <button data-tab="messages" aria-current="page" class="nav-btn" onclick="UI.switchTab('messages')">
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19l1.6-4A8.7 7.7 0 1 1 8 17.8Z"/><path d="M20.7 9.5Q24 13 21 18l1 4-4.6-1.4q-4.2.7-6.2-1.2c6.6-.7 9.4-5 9.5-9.9Z" fill="currentColor" stroke="none"/></svg>
  <span id="badge-messages" class="hidden"></span><span>المحادثات</span></button>
 </nav>
@@ -1998,7 +1998,9 @@ const Daily={
   const end=this.deadline(uid);
   UI.showMessage(end>Date.now()?'تگدر تنشر ستوري جديدة بعد '+new Date(end).toLocaleString('ar-IQ',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'تگدر تنشر ستوري واحدة كل 24 ساعة');
  },
+ unlimited(uid){return App.owner()&&auth.currentUser.uid===uid},
  available(uid){
+  if(this.unlimited(uid))return true;
   if(this.deadline(uid)>Date.now()){this.warn(uid);return false}
   if([...App.jobs.values()].some(j=>!j.edit&&j.uid===uid)){UI.showMessage('عندك ستوري قيد الرفع، راجع دائرة الرفع');return false}
   return true;
@@ -2009,7 +2011,7 @@ const Daily={
    const snap=await tx.get(lock),prev=snap.data(),at=prev?.at?.toMillis?.()||0;
    if(at)Daily.last.set(uid,at);
    if(prev?.storyId===job.ref.id)return at;
-   if(at+dayLength>Date.now())throw Error('story-limit');
+   if(!Daily.unlimited(uid)&&at+dayLength>Date.now())throw Error('story-limit');
    const now=Date.now();
    tx.set(lock,{storyId:job.ref.id,at:serverTimestamp()});
    tx.set(job.ref,{...job.data,authorId:uid,timestamp:now,createdAt:serverTimestamp(),viewers:[],viewedAt:{},likes:{}});
@@ -2189,22 +2191,15 @@ const Positions={
  }
 };
 const Dock={
- trail:[],layers:[],tab:'messages',ack:new Set(),
+ trail:[],layers:[],tab:'messages',
  start(){
   this.restoreProfile=null;StoryUI.first=false;StoryUI.release();this.trail=[];this.layers=[];this.tab='messages';App.lastBackPressTime=0;
-  this.key='iq.badge.'+currentUser.uid;
-  try{this.ack=new Set(JSON.parse(stored(this.key)||'[]'))}catch{this.ack=new Set()}
   this.arm();
  },
  fromProfile(uid){
   if(window.currentChatUserId===uid){UI.closeModal('profile-modal');return}
   if(Dock.layers.includes('note-view-modal'))App.closeStoryViewer();
   UI.closeModal('profile-modal');this.restoreProfile=uid;UI.openModal('chat-modal',uid);
- },
- clear(){
-  this.ack=new Set(Memory.messages.filter(m=>!m.read&&m.receiverId===currentUser.uid).map(m=>m.id));
-  try{localStorage.setItem(this.key,JSON.stringify([...this.ack]))}catch{}
-  $('badge-messages').classList.add('hidden');App.renderChats();
  },
  arm(){
   try{if(!history.state?.iqGuard)history.pushState({iqGuard:true},'',location.href)}catch{}
@@ -4944,7 +4939,10 @@ if(!n||now-n.timestamp>=oneDay||App.isBlocked(n.authorId))return false;
                         </div>
                         <span class="text-[10px] font-bold mt-1 w-full text-center truncate theme-text">أنت</span>
                     `;
-myEl.onpointerdown=()=>StoryUI.warm(myNotes[0]);myEl.onclick=()=>App.startStorySession(currentUser.uid,groupedNotes);
+myEl.addEventListener('pointerdown',()=>StoryUI.warm(myNotes[0]));
+const openOwnStory=()=>App.startStorySession(currentUser.uid,groupedNotes);
+if(Daily.unlimited(currentUser.uid))App.bindStory(myEl,openOwnStory);
+else myEl.onclick=openOwnStory;
                 } else {
                     myEl.innerHTML = `
                         <div class="relative">
@@ -5348,6 +5346,26 @@ if((await createRow('messages',payload)).error){inputEl.value=text;return;}
                 UI.closeModal('note-view-modal');
             },
 
+bindStory:(el,view)=>{
+ let timer,x,y,held=false;
+ const stop=()=>clearTimeout(timer);
+ const menu=()=>{
+  stop();if(held||!el.isConnected)return;held=true;
+  const modal=$('action-modal'),box=$('action-modal-content');
+  box.innerHTML='<button id="story-more" class="w-full flex justify-between p-4 font-bold theme-text"><span>رفع ستوري جديد</span><i class="ph-fill ph-plus-circle text-blue-500 text-2xl"></i></button><button class="w-full p-4 theme-text border-t">إلغاء</button>';
+  const close=()=>UI.closeModal('action-modal');
+  box.firstElementChild.onclick=()=>{close();App.checkAndCreateNote();};
+  box.lastElementChild.onclick=close;modal.onclick=e=>{if(e.target===modal)close();};UI.openModal('action-modal');
+ };
+ el.style.touchAction='pan-x pan-y';el.style.webkitTouchCallout='none';el.querySelector('img').draggable=false;
+ el.setAttribute('role','button');el.tabIndex=0;
+ el.onpointerdown=e=>{stop();held=false;x=e.clientX;y=e.clientY;timer=setTimeout(menu,520);};
+ el.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)stop();};
+ el.onpointerup=el.onpointercancel=el.onpointerleave=stop;
+ el.oncontextmenu=e=>{e.preventDefault();menu();};
+ el.onclick=e=>{stop();if(!held)view();else e.preventDefault();held=false;};
+ el.onkeydown=e=>{if(e.key==='Enter')view();if(e.key===' ')menu();};
+},
 checkAndCreateNote:()=>{if(!Daily.available(currentUser.uid))return;Studio.reset();UI.openModal('create-note-modal');},
 
 editPublished:()=>{
@@ -6200,13 +6218,12 @@ renderChatsTimeout: null,
                                 if(msg.deletedFor && msg.deletedFor.includes(currentUser.uid)) return;
                                 
                                 const isUnreadForMe = msg.senderId !== currentUser.uid && !msg.read;
-                                if(!chatUsers[targetUserForMe]) chatUsers[targetUserForMe] = { lastMsg: msg, dock:0,unreadCount: 0, hasMention: false };
+                                if(!chatUsers[targetUserForMe]) chatUsers[targetUserForMe] = { lastMsg: msg, unreadCount: 0, hasMention: false };
                                 
                                 if(chatUsers[targetUserForMe].lastMsg.timestamp < msg.timestamp) chatUsers[targetUserForMe].lastMsg = msg;
                                 
                                 if(isUnreadForMe) {
                                     chatUsers[targetUserForMe].unreadCount++;
-if(!Dock.ack.has(msg.id))chatUsers[targetUserForMe].dock++;
                                     if (msg.mentions && msg.mentions.includes(currentUser.uid)) chatUsers[targetUserForMe].hasMention = true;
                                 }
                             }
@@ -6216,7 +6233,7 @@ if(!Dock.ack.has(msg.id))chatUsers[targetUserForMe].dock++;
                     let chatsArray = Object.entries(chatUsers).map(([uid, data]) => {
                         const pin = Memory.pins.find(p => p.userId === currentUser.uid && p.chatId === uid);
                         const mute = Memory.mutes.find(m => m.userId === currentUser.uid && m.chatId === uid && m.until > Date.now());
-                        if (!mute) { totalUnreadCount += data.dock; }
+                        if (!mute) { totalUnreadCount += data.unreadCount; }
                         return [uid, {...data, pin, mute}];
                     });
 
