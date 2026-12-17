@@ -656,7 +656,7 @@ img {
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 3.1Q10.2 1.6 12 1.6T14.1 3.1Q14.6 5.2 16.7 4.1Q18.1 3.4 19.4 4.7T19.9 7.3Q18.8 9.4 20.9 9.9Q22.4 10.2 22.4 12T20.9 14.1Q18.8 14.6 19.9 16.7Q20.6 18.1 19.3 19.4T16.7 19.9Q14.6 18.8 14.1 20.9Q13.8 22.4 12 22.4T9.9 20.9Q9.4 18.8 7.3 19.9Q5.9 20.6 4.6 19.3T4.1 16.7Q5.2 14.6 3.1 14.1Q1.6 13.8 1.6 12T3.1 9.9Q5.2 9.4 4.1 7.3Q3.4 5.9 4.7 4.6T7.3 4.1Q9.4 5.2 9.9 3.1Z"/><circle cx="12" cy="12" r="3.7"/></svg>
  <span>الإعدادات</span></button>
  <button data-tab="contacts" class="nav-btn" onclick="UI.switchTab('contacts')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2"/><circle cx="12" cy="9.5" r="3.55"/><path d="M5.3 19.5C6 13.6 18 13.6 18.7 19.5"/></svg><span>جهات الاتصال</span></button>
- <button data-tab="messages" aria-current="page" class="nav-btn" onclick="UI.switchTab('messages')">
+ <button data-tab="messages" aria-current="page" class="nav-btn" onclick="Dock.clear();UI.switchTab('messages')">
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19l1.6-4A8.7 7.7 0 1 1 8 17.8Z"/><path d="M20.7 9.5Q24 13 21 18l1 4-4.6-1.4q-4.2.7-6.2-1.2c6.6-.7 9.4-5 9.5-9.9Z" fill="currentColor" stroke="none"/></svg>
  <span id="badge-messages" class="hidden"></span><span>المحادثات</span></button>
 </nav>
@@ -835,10 +835,12 @@ img {
                 <span id="nv-time" class="text-gray-300 text-[10px]">...</span>
             </div>
             
+<button id="story-sound" hidden onclick="StoryUI.toggle()">تشغيل الصوت</button>
             <button id="nv-options-btn" class="hidden w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center btn-tap"><i class="ph ph-dots-three-vertical text-xl"></i></button>
             <button onclick="App.closeStoryViewer()" class="w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center btn-tap"><i class="ph ph-x text-lg"></i></button>
         </div>
         
+<span id="story-loading" role="status"></span>
         <div class="absolute inset-0 z-0 flex">
             <div class="w-1/3 h-full cursor-pointer" onclick="App.prevStory()"></div>
             <div id="story-pause-area" class="w-1/3 h-full cursor-pointer"></div>
@@ -851,6 +853,7 @@ img {
 
         <div id="note-bottom-section" class="p-4 w-full flex flex-col gap-3 z-10 bg-gradient-to-t from-black/80 to-transparent pb-safe relative">
             <div id="note-reply-section" class="hidden flex gap-3 items-center w-full">
+<button id="like-story" hidden onclick="StoryUI.like()" aria-label="إعجاب"><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-2 6 6-1 12 5 18-1 26 6 21 12Z"/></svg></button>
                 <input type="text" id="note-reply-input" placeholder="إرسال رسالة..." class="flex-1 bg-white/10 text-white placeholder-white/50 border border-white/20 rounded-full px-5 py-3 outline-none text-sm focus:bg-white/20 transition-colors backdrop-blur-sm relative z-20">
                 <button onmousedown="event.preventDefault(); App.sendNoteReply();" class="w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center btn-tap shadow-lg shrink-0 relative z-20"><i class="ph-fill ph-paper-plane-right text-xl"></i></button>
             </div>
@@ -858,6 +861,7 @@ img {
                 <button onclick="App.showNoteViewers()" class="flex flex-col items-center gap-1 text-white opacity-80 hover:opacity-100 transition-opacity btn-tap p-2">
                     <i class="ph ph-eye text-2xl"></i>
                     <span id="note-viewers-count" class="text-sm font-bold">0</span>
+<span id="story-hearts" hidden></span>
                 </button>
             </div>
         </div>
@@ -1253,6 +1257,7 @@ img {
             <div id="chat-messages-container" class="flex-1 overflow-y-auto smooth-scroll p-4 flex flex-col relative z-10 pb-4 overflow-x-hidden">
 
             </div>
+<div id="chat-typing" class="typing27" role="status" aria-label="يكتب" hidden><i></i><i></i><i></i></div>
 
         <div id="replying-to-container" class="hidden theme-card border-t px-4 py-2 flex items-center justify-between shadow-[0_-2px_10px_rgba(0,0,0,0.02)] z-10 relative">
             <div class="flex flex-col border-r-4 border-blue-500 pr-3">
@@ -1406,9 +1411,10 @@ img {
         <div class="theme-card rounded-3xl p-5 shadow-2xl modal-slide-in w-[90%] max-w-sm border border-[var(--border-color)]">
             <h3 class="text-center font-bold mb-1 text-sm">اختر تفاعلاً</h3>
             <p class="text-center text-[10px] text-gray-500 mb-4">اضغط مرتين على التفاعل لجعله التفاعل السريع الافتراضي ⚡</p>
+<input id="native-reaction" aria-label="تفاعل من لوحة المفاتيح" placeholder="أضف إيموجي من لوحة المفاتيح" class="w-full theme-bg theme-text text-center p-2 mb-3 rounded-xl" autocomplete="off">
             <div class="grid grid-cols-5 gap-3 justify-items-center" id="full-reactions-grid">
                 <script>
-                    const allEmojis = ['👍🏻','👎🏻','❤','🤣','💔','🌚','🥲','🔥','💕','😉','🙂','😢','😭','😒','😔','🥺','😐','🫣','💋','🤝'];
+                    const allEmojis = ['👍🏻','👎🏻','❤️','🤣','💔','🌚','🥲','🔥','💕','😉','🙂','😢','😭','😒','😔','🥺','😐','🫣','💋','🤝'];
                     document.write(allEmojis.map(e => `<button onclick="App.selectReaction('${e}')" ondblclick="App.setDefaultReaction('${e}')" class="text-3xl btn-tap hover:scale-125 transition-transform">${e}</button>`).join(''));
                 </script>
             </div>
@@ -1737,7 +1743,23 @@ img {
 #circle-page button[aria-pressed=true],#create-note-modal #circle-open{background:#0e634f;color:#dbfff0}
 #create-note-modal #circle-open{width:100%;margin:14px 0}
 #circle-count,#story-privacy-modal small{color:#adc5db}
-#chat-user-status .typing27{display:inline-flex;align-items:center;gap:3px;border-radius:12px;background:#219cf02b;padding:6px 8px;margin-inline-start:6px;vertical-align:middle}
+#chat-messages-container{scroll-behavior:auto!important;overflow-anchor:none}
+#chat-messages-container>.msg-row{flex-shrink:0}
+#chat-typing{flex:none;align-self:flex-end;position:relative;z-index:12;margin:0 15px 9px;padding:13px 18px;border-radius:20px 20px 5px 20px;background:var(--card-bg,#1b3448);box-shadow:0 3px 12px #0002;gap:5px;align-items:center;display:flex;direction:ltr}
+#chat-typing i{width:7px;height:7px;background:#39aeed}
+#note-reply-section{direction:rtl;gap:9px}#note-reply-input{min-width:0}
+#like-story,#story-sound{display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#071729aa;color:white;border:1px solid #ffffff4a;backdrop-filter:blur(10px)}
+#like-story{border-radius:50%;width:46px;height:46px;position:relative;z-index:21}
+#like-story svg{fill:none;stroke:currentColor;stroke-width:1.8;width:25px;height:25px;transition:transform .2s}
+#like-story[aria-pressed=true] svg{fill:#ff375c;color:#ff375c;transform:scale(1.12)}
+#story-sound{padding:8px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+#story-hearts{color:#ff7088;margin-inline-start:10px}
+#story-loading:not(:empty){position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);background:#031620cc;border-radius:24px;padding:10px 16px;z-index:8;pointer-events:none;font-size:13px;color:white;white-space:nowrap}
+.emoji-native,.msg-row .whitespace-pre-wrap,#chat-input{font-variant-emoji:emoji}
+.emoji-native{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
+#chat-messages-container .msg-row{animation:none}
+@media(prefers-reduced-motion:no-preference){.z-dock .nav-btn:active{transform:scale(.92)}.iq-return{animation:returnIQ .17s ease-out}@keyframes returnIQ{from{opacity:.65;transform:translateX(-10px)}to{opacity:1;transform:none}}}
+
 .typing27 i{border-radius:50%;width:5px;height:5px;background:#30aaf1;animation:bop27 .85s ease-in-out infinite alternate}
 .typing27 i:nth-child(2){animation-delay:.14s}.typing27 i:nth-child(3){animation-delay:.28s}
 @keyframes bop27{0%,45%{opacity:.48;transform:translateY(1px)}85%,100%{opacity:1;transform:translateY(-3px)}}
@@ -1898,13 +1920,13 @@ async function packStory(job){
   await Promise.race([new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;v.src=job.url}),until(4500)]);
   clearTimeout(deadline);
   job.seconds=Number.isFinite(v.duration)?v.duration:null;
-  if(!v.duration||!isFinite(v.duration)||v.duration>70||f.size/v.duration<200000||document.hidden)return f;
+  if((f.size<12*1024*1024&&v.duration>14)||!v.duration||!isFinite(v.duration)||v.duration>70||f.size/v.duration<200000||document.hidden)return f;
   const c=document.createElement('canvas'),ratio=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight),720/Math.min(v.videoWidth,v.videoHeight));
   c.width=Math.max(2,2*Math.round(v.videoWidth*ratio/2));c.height=Math.max(2,2*Math.round(v.videoHeight*ratio/2));
   const ctx=c.getContext('2d',{alpha:false});ctx.drawImage(v,0,0,c.width,c.height);
   source=v.captureStream();stream=c.captureStream(24);
   const audio=source.getAudioTracks();
-  if(!audio.length&&v.webkitAudioDecodedByteCount!==0)return f;
+  if(!audio.length)return f;
   for(const track of audio)stream.addTrack(track);
   const chunks=[];
   rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1050000,audioBitsPerSecond:80000});
@@ -1936,6 +1958,7 @@ async function packStory(job){
 }
 const preparations=new WeakMap();
 function prepareStory(file){
+ if(file.type.startsWith('image/')){if(!preparations.has(file))preparations.set(file,{ready:packImage(file)});return}
  if(file.type.startsWith('video/')&&file.size>=5242880&&!preparations.has(file)){
   const prep={file,url:URL.createObjectURL(file),type:'video'};
   preparations.set(file,prep);
@@ -1952,7 +1975,7 @@ async function storyUpload(job){
  const dest=job.dest??=ref(storage,'zailo/'+job.uid+'/stories/'+job.ref.id+'_'+job.start+'_'+crypto.getRandomValues(new Uint32Array(1))[0]);
  if(job.uploaded)return job.uploaded;
  job.phase='رفع';job.pct=0;App.jobUI(job);
- const task=job.task=uploadBytesResumable(dest,blob,{contentType:blob.type});
+ const task=job.task=uploadBytesResumable(dest,blob,{contentType:blob.type,cacheControl:'private,max-age=1800'});
  let watchdog,previous=-1;
  function touch(){clearTimeout(watchdog);watchdog=setTimeout(()=>task.cancel(),45000)}
  touch();
@@ -1963,6 +1986,280 @@ async function storyUpload(job){
  try{return job.uploaded=await task}
  finally{clearTimeout(watchdog);job.task=null;off?.()}
 }
+const dayLength=86400000;
+const Daily={
+ last:new Map(),
+ deadline(uid){
+  let latest=this.last.get(uid)||0;
+  for(const n of Memory.notes)if(n.authorId===uid)latest=Math.max(latest,n.createdAt?.toMillis?.()||Number(n.timestamp)||0);
+  return latest+dayLength;
+ },
+ warn(uid){
+  const end=this.deadline(uid);
+  UI.showMessage(end>Date.now()?'تگدر تنشر ستوري جديدة بعد '+new Date(end).toLocaleString('ar-IQ',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'تگدر تنشر ستوري واحدة كل 24 ساعة');
+ },
+ available(uid){
+  if(this.deadline(uid)>Date.now()){this.warn(uid);return false}
+  if([...App.jobs.values()].some(j=>!j.edit&&j.uid===uid)){UI.showMessage('عندك ستوري قيد الرفع، راجع دائرة الرفع');return false}
+  return true;
+ },
+ async publish(job){
+  const uid=job.uid,lock=record('storyLimits',uid);
+  const time=await runTransaction(db,async tx=>{
+   const snap=await tx.get(lock),prev=snap.data(),at=prev?.at?.toMillis?.()||0;
+   if(at)Daily.last.set(uid,at);
+   if(prev?.storyId===job.ref.id)return at;
+   if(at+dayLength>Date.now())throw Error('story-limit');
+   const now=Date.now();
+   tx.set(lock,{storyId:job.ref.id,at:serverTimestamp()});
+   tx.set(job.ref,{...job.data,authorId:uid,timestamp:now,createdAt:serverTimestamp(),viewers:[],viewedAt:{},likes:{}});
+   return now;
+  });
+  this.last.set(uid,time);
+ }
+};
+const hearts=s=>String(s??'').replace(/([❤♥])[︎️]*/gu,'$1\uFE0F');
+const StoryUI={
+ busy:new Set(),muted:false,
+ paint(n){
+  if(!n||n.id!==window.noteViewId||!currentUser)return;
+  const mine=n.authorId===currentUser.uid,liked=n.likes?.[currentUser.uid]===true;
+  const btn=$('like-story');
+  btn.hidden=mine;btn.disabled=this.busy.has(n.id);
+  btn.setAttribute('aria-pressed',String(liked));btn.setAttribute('aria-label',liked?'إلغاء الإعجاب':'إعجاب بالقصة');
+  const count=Object.values(n.likes||{}).filter(v=>v===true).length;
+  $('story-hearts').textContent='♥ '+count;
+  $('story-hearts').hidden=!mine;
+ },
+ async like(){
+  const n=Memory.notes.find(x=>x.id===window.noteViewId),uid=currentUser?.uid;
+  if(!uid||!n||n.authorId===uid||this.busy.has(n.id)||n.timestamp+dayLength<=Date.now())return;
+  this.busy.add(n.id);
+  const old=n.likes||{},liked=!old[uid];
+  n.likes={...old};if(liked)n.likes[uid]=true;else delete n.likes[uid];
+  this.paint(n);
+  try{await updateDoc(record('notes',n.id),{['likes.'+uid]:liked?true:deleteField()})}
+  catch(e){n.likes=old;UI.showMessage(dbError(e))}
+  finally{this.busy.delete(n.id);this.paint(Memory.notes.find(x=>x.id===n.id))}
+ },
+ sound(v){
+  const b=$('story-sound');b.hidden=!v;
+  if(!v)return;
+  const off=v.muted||v.paused;
+  b.textContent=off?'تشغيل الصوت':'كتم الصوت';b.setAttribute('aria-pressed',String(!off));
+ },
+ async play(v){
+  if(!v||v!==$('current-story-video')||App.isStoryPaused)return;
+  v.muted=this.muted;this.sound(v);
+  try{await v.play()}
+  catch(e){
+   if(e.name==='AbortError'||v!==$('current-story-video')||App.isStoryPaused)return;
+   if(e.name==='NotAllowedError'&&!v.muted){
+    v.muted=true;
+    try{await v.play()}catch{$('story-loading').textContent='اضغط تشغيل الصوت لبدء الفيديو'}
+   }else if(e.name!=='NotAllowedError')$('story-loading').textContent='تعذّر تشغيل الفيديو';
+  }
+  if(v===$('current-story-video'))this.sound(v);
+ },
+ toggle(){
+  const v=$('current-story-video');if(!v)return;
+  this.muted=!v.paused&&!v.muted;
+  App.isStoryPaused=false;
+  if(v.paused)this.play(v);else{v.muted=this.muted;this.sound(v)}
+ },
+ warm(n){
+  if(!n?.image||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')||document.hidden)return;
+  if(this.pre?.src===n.image)return;
+  this.release();
+  const video=/type=video|\.(mp4|webm|mov|mkv)(\?|$)/i.test(n.image);
+  const el=this.pre=document.createElement(video?'video':'img');
+  if(video){el.playsInline=true;el.preload='metadata'}else el.decoding='async';
+  el.src=n.image;
+ },
+ release(){
+  if(this.pre?.tagName==='VIDEO'){this.pre.removeAttribute('src');this.pre.load()}
+  this.pre=null;
+ },
+ take(url,video){
+  if(this.pre?.src===url){const el=this.pre;this.pre=null;return el}
+  return document.createElement(video?'video':'img');
+ },
+ readyNext(id){
+  const order=App.storyAuthorsOrder||[],group=App.allStoryGroups||{};
+  const next=group[id]?.[App.currentStoryIndex+1]||group[order[order.indexOf(id)+1]]?.[0];
+  if(next)this.warm(next);
+ },
+ show(note,notes,video){
+  const id=note.id,live=()=>window.noteViewId===id&&!$('note-view-modal').classList.contains('hidden');
+  const label=$('story-loading');label.textContent='';
+  const begin=ms=>{if(!live())return;label.textContent='';App.storyRemainingTime=ms;if(!App.isStoryPaused)App.startStoryTimer(ms);App.animateStoryProgress(notes,ms);if(App.isStoryPaused&&$('active-story-bar'))$('active-story-bar').style.animationPlayState='paused';this.readyNext(note.authorId)};
+  const v=$('current-story-video');this.sound(v);this.paint(note);
+  $('story-progress-container').replaceChildren();App.storyRemainingTime=0;
+  if(video&&v){
+   label.textContent='جاري تشغيل الفيديو…';
+   v.onplaying=()=>{if(!live())return;label.textContent='';this.sound(v);this.readyNext(note.authorId)};
+   v.onwaiting=()=>{if(live())label.textContent='جاري التحميل…'};
+   v.onerror=()=>{if(live())label.textContent='تعذّر تحميل الفيديو'};
+   v.onended=()=>{if(live())App.nextStory()};
+   App.animateStoryProgress(notes,1000);
+   const bar=$('active-story-bar');
+   if(bar){bar.style.animation='none';bar.style.width='0%'}
+   v.ontimeupdate=()=>{
+    const duration=Number.isFinite(v.duration)?v.duration:note.videoSeconds;
+    if(bar&&duration>0)bar.style.width=Math.min(100,v.currentTime/duration*100)+'%';
+   };
+   this.play(v);
+  }else{
+   const ms=Math.max(5000,Math.min(14000,(note.elements||[]).length*1500+3000));
+   const img=$('nv-text').querySelector('img.story-photo');
+   if(!img||img.complete&&img.naturalWidth){begin(ms);return}
+   label.textContent='جاري تحميل الصورة…';
+   img.onload=()=>begin(ms);img.onerror=()=>{if(live())label.textContent='تعذّر تحميل الصورة'};
+   if(img.complete&&!img.naturalWidth)img.onerror();
+  }
+ }
+};
+window.StoryUI=StoryUI;
+async function packImage(file){
+ if(file.size<260000||!['image/jpeg','image/png','image/webp'].includes(file.type)||!window.createImageBitmap)return file;
+ let img;
+ try{
+  img=await createImageBitmap(file);
+  const ratio=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(img.width*ratio));c.height=Math.max(1,Math.round(img.height*ratio));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const out=await new Promise(resolve=>c.toBlob(resolve,'image/webp',.84));
+  return out?.size&&out.size<file.size?out:file;
+ }catch{return file}finally{img?.close()}
+}
+const Positions={
+ key(id){return 'iq.position.'+JSON.stringify([currentUser?.uid,id,!!window.isSupportChatActive])},
+ open(id){
+  const pane=$('chat-messages-container');
+  this.close();
+  pane.replaceChildren();this.id=id;this.keyName=this.key(id);
+  try{this.saved=JSON.parse(stored(this.keyName)||'null')}catch{this.saved=null}
+  this.rows=false;
+ },
+ close(){
+  if(this.id)this.capture(true);
+  this.id=null;this.rows=false;this.saved=null;this.observer?.disconnect();clearTimeout(this.write);
+ },
+ capture(flush=false){
+  if(!this.id||!this.rows)return;
+  const box=$('chat-messages-container');
+  if(!box.clientHeight||box.dataset.peer!==this.id)return;
+  const bottom=box.scrollHeight-box.clientHeight-box.scrollTop<=22;
+  const top=box.getBoundingClientRect().top;
+  let el=null;
+  if(!bottom){
+   const rows=box.querySelectorAll('[data-msg-id]');
+   let l=0,h=rows.length;
+   while(l<h){const i=(l+h)>>1;if(rows[i].getBoundingClientRect().bottom<=top)l=i+1;else h=i}
+   el=rows[l];
+  }
+  const data={bottom,top:box.scrollTop,id:el?.dataset.msgId||null,offset:el?el.getBoundingClientRect().top-top:0};
+  this.saved=data;
+  const key=this.keyName,save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{}};
+  clearTimeout(this.write);if(flush)save();else this.write=setTimeout(save,160);
+ },
+ restore(){
+  if(this.id!==window.currentChatUserId||!this.id||!this.rows)return;
+  const box=$('chat-messages-container'),s=this.saved;
+  box.style.scrollBehavior='auto';
+  if(s?.bottom||!s)box.scrollTop=box.scrollHeight;
+  else{
+   const el=s.id&&this.rowMap.get(s.id);
+   box.scrollTop=el?box.scrollTop+el.getBoundingClientRect().top-box.getBoundingClientRect().top-s.offset:s.top;
+  }
+ },
+ ready(id,box){
+  if(this.id!==id)return;
+  if(!box.querySelector('[data-msg-id]')){this.rows=false;return}
+  this.rows=true;box.dataset.peer=id;
+  this.rowMap=new Map([...box.querySelectorAll('[data-msg-id]')].map(el=>[el.dataset.msgId,el]));
+  if(!this.saved&&window.sessionFirstUnreadId&&this.rowMap.has(window.sessionFirstUnreadId))this.saved={id:window.sessionFirstUnreadId,offset:15,top:0};
+  this.restore();window.hasScrolledToUnread=true;
+  if(window.ResizeObserver){
+   this.observer?.disconnect();this.observer=new ResizeObserver(()=>this.restore());
+   this.observer.observe(box);
+   box.querySelectorAll('img,video,audio').forEach(el=>this.observer.observe(el));
+  }
+  requestAnimationFrame(()=>{if(this.id===id&&this.rows){this.restore();box.dispatchEvent(new Event('scroll'))}});
+ }
+};
+const Dock={
+ trail:[],layers:[],tab:'messages',ack:new Set(),
+ start(){
+  this.restoreProfile=null;StoryUI.first=false;StoryUI.release();this.trail=[];this.layers=[];this.tab='messages';App.lastBackPressTime=0;
+  this.key='iq.badge.'+currentUser.uid;
+  try{this.ack=new Set(JSON.parse(stored(this.key)||'[]'))}catch{this.ack=new Set()}
+  this.arm();
+ },
+ fromProfile(uid){
+  if(window.currentChatUserId===uid){UI.closeModal('profile-modal');return}
+  if(Dock.layers.includes('note-view-modal'))App.closeStoryViewer();
+  UI.closeModal('profile-modal');this.restoreProfile=uid;UI.openModal('chat-modal',uid);
+ },
+ clear(){
+  this.ack=new Set(Memory.messages.filter(m=>!m.read&&m.receiverId===currentUser.uid).map(m=>m.id));
+  try{localStorage.setItem(this.key,JSON.stringify([...this.ack]))}catch{}
+  $('badge-messages').classList.add('hidden');App.renderChats();
+ },
+ arm(){
+  try{if(!history.state?.iqGuard)history.pushState({iqGuard:true},'',location.href)}catch{}
+ },
+ change(next,back){
+  if(next===this.tab)return;
+  App.lastBackPressTime=0;
+  if(!back)this.trail.push({tab:this.tab,y:$('main-content-area').scrollTop});
+  this.tab=next;
+ },
+ show(id){
+  App.lastBackPressTime=0;this.hide(id);this.layers.push(id);
+ },
+ hide(id){this.layers=this.layers.filter(x=>x!==id)},
+ back(){
+  while(this.trail.length){
+   const entry=this.trail.pop();
+   if(entry.tab===this.tab)continue;
+   UI.switchTab(entry.tab,true);$('main-content-area').scrollTop=entry.y;return true;
+  }
+  if(this.tab!=='messages'){UI.switchTab('messages',true);return true}
+  const now=Date.now();
+  if(now-App.lastBackPressTime>2000){
+   App.lastBackPressTime=now;UI.showMessage('اضغط رجوع مرّة ثانية للخروج');return true;
+  }
+  App.lastBackPressTime=0;
+  if(typeof window.AndroidInterface?.exitApp==='function'){window.AndroidInterface.exitApp();return true}
+  return false;
+ }
+};
+window.addEventListener('popstate',()=>{
+ if(!currentUser||Dock.leaving)return;
+ if(App.handleDeviceBackButton()!==false)Dock.arm();
+ else{Dock.leaving=true;history.back();setTimeout(()=>{Dock.leaving=false;if(currentUser)Dock.arm()},500)}
+});
+window.addEventListener('pageshow',()=>{Dock.leaving=false;if(currentUser)Dock.arm()});
+document.addEventListener('backbutton',e=>{
+ if(!currentUser)return;
+ if(App.handleDeviceBackButton()!==false)e.preventDefault();
+ else if(navigator.app?.exitApp)navigator.app.exitApp();
+});
+window.addEventListener('pagehide',()=>Positions.capture(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Positions.capture(true)});
+
+window.Dock=Dock;
+window.onBackPressed=()=>App.handleDeviceBackButton();
+document.getElementById('native-reaction').addEventListener('input',function(e){
+ if(e.isComposing)return;
+ const s=hearts(this.value.trim());if(!s)return;
+ this.value='';
+ const first=Intl.Segmenter?[...new Intl.Segmenter().segment(s)][0].segment:s;
+ if(first.length<=48&&/^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[0-9#*]\uFE0F?\u20E3)/u.test(first)&&/^[\p{Emoji}\u200d\ufe0f\u20e3\u{e0020}-\u{e007f}]+$/u.test(first))App.selectReaction(first);
+ else UI.showMessage('اختار إيموجي واحد');
+});
+
 const Pulse={
  attach(id){
   this.detach();
@@ -1974,7 +2271,7 @@ const Pulse={
   },console.warn);
   this.timer=setInterval(()=>this.draw(),900);this.draw();
  },
- detach(){this.clear();this.off?.();this.off=null;this.id=null;clearInterval(this.timer);this.stamp=0;},
+ detach(){$('chat-typing').hidden=true;this.clear();this.off?.();this.off=null;this.id=null;clearInterval(this.timer);this.stamp=0;},
  clear(){
   clearTimeout(this.idle);
   if(!this.sent)return;
@@ -1997,7 +2294,8 @@ const Pulse={
   const online=!blocked&&(typing||App.isOnline(u.lastActive,u));
   dot.classList.toggle('hidden',!online);dot.style.display=online?'block':'none';
   const last=u.syncAt?.toMillis?.()||u.lastActive;
-  const status=blocked?'المحادثة محظورة':typing?'يكتب <span class="typing27" aria-hidden="true"><i></i><i></i><i></i></span>':online?'متصل':last?'آخر ظهور '+new Date(last).toLocaleString('ar-IQ',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'غير متصل';
+if($('chat-typing').hidden===!!typing){$('chat-typing').hidden=!typing;Positions.restore()}
+  const status=blocked?'المحادثة محظورة':typing?'يكتب':online?'متصل':last?'آخر ظهور '+new Date(last).toLocaleString('ar-IQ',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'غير متصل';
   if(el.innerHTML!==status)el.innerHTML=status;
  }
 };
@@ -2155,6 +2453,7 @@ const IQ={
    let next=Infinity;
    for(const rows of this.storySources.values())for(const n of rows){
     if(n.authorId==='SYSTEM'||App.isBlocked(n.authorId)||Memory.users[n.authorId]?.blockedUsers?.includes(uid))continue;
+    if(n.createdAt?.toMillis)n.timestamp=n.createdAt.toMillis();
     const expires=Number(n.timestamp)+86400000;
     if(!Number.isFinite(expires)||expires<=now){
      if(expires<=now&&n.authorId===uid&&!this.removing?.has(n.id)){
@@ -2169,6 +2468,7 @@ const IQ={
    clearTimeout(this.expiry);
    if(Number.isFinite(next))this.expiry=setTimeout(draw,Math.min(86400000,next-now+10));
    Memory.notes=[...merged.values()];
+   StoryUI.paint(merged.get(window.noteViewId));
    if(window.noteViewId&&!$('note-view-modal').classList.contains('hidden')&&!merged.has(window.noteViewId))App.closeStoryViewer();
    loadPeople(Memory.notes.map(n=>n.authorId));App.renderNotes();App.renderChats();
   };
@@ -2238,6 +2538,7 @@ async function loadPeople(ids){
 }
 
 function startLive(uid,isMaster){
+ subscriptions.add(onSnapshot(record('storyLimits',uid),s=>{const t=s.data()?.at?.toMillis?.();if(t)Daily.last.set(uid,t)},console.warn));
  Studio.savedIds=[];Studio.circleReady=false;
  subscriptions.add(onSnapshot(doc(db,USERS_PATH,uid,'private','circle'),snap=>{
   if(currentUser?.uid!==uid)return;
@@ -2253,7 +2554,7 @@ function startLive(uid,isMaster){
   const all=new Map();
   for(const list of buckets.values())for(const m of list){
 if(!m.receiverId||!m.senderId)continue;
-   all.set(m.id,{...m,text:m.text||'',deletedFor:m.deletedFor||[],reactions:m.reactions||{},isSystemMsg:m.isSystemMsg||m.senderId==='SYSTEM',
+   all.set(m.id,{...m,text:hearts(m.text),deletedFor:m.deletedFor||[],reactions:m.reactions||{},isSystemMsg:m.isSystemMsg||m.senderId==='SYSTEM',
     participants:[m.senderId,m.receiverId].filter(Boolean)});
   }
   Memory.messages=[...all.values()].sort((a,b)=>a.timestamp-b.timestamp);
@@ -2333,7 +2634,7 @@ reports:[], banned:[], presence:{}, saved:new Set()
                 const chatModal = document.getElementById('chat-modal');
                 if(!chatModal.classList.contains('hidden')) {
                     const container = document.getElementById('chat-messages-container');
-                    if(container) container.scrollTop = container.scrollHeight;
+Positions.restore();
                 }
             });
             document.documentElement.style.setProperty('--vh', `${window.visualViewport.height * 0.01}px`);
@@ -2348,7 +2649,7 @@ reports:[], banned:[], presence:{}, saved:new Set()
 
         const parseTextWithLinks = (text, isMessage = false) => {
             if(!text) return '';
-            const escaped = escapeHTML(text);
+            const escaped = escapeHTML(hearts(text));
             
             const urlRegex = /(https?:\/\/[^\s]+)/g;
             
@@ -2519,11 +2820,11 @@ $('ig-trash').hidden=!this.active;
  },
  node(stage,l,url,video,view=false){
   const media=l.kind==='media';
-  const el=document.createElement(media?(video?'video':'img'):'div');
+  const el=media&&view?StoryUI.take(url,video):document.createElement(media?(video?'video':'img'):'div');
   el.className=media?'story-photo':'story-word';el.dir='auto';
   if(media){
    if(video){el.playsInline=true;if(view)el.id='current-story-video';else{el.muted=true;el.autoplay=true;el.loop=true;}}
-   el.src=url;el.draggable=false;
+   if(view){if(video)el.preload='auto';else el.fetchPriority='high'}if(el.src!==url)el.src=url;el.draggable=false;
   }else{
    el.textContent=l.text;this.style(el,l);
    if(view&&l.kind==='link'&&/^https?:\/\//i.test(l.text)){el.style.pointerEvents='auto';el.onclick=()=>window.open(l.text,'_blank','noopener');}
@@ -2840,7 +3141,8 @@ if(screenId==='main-app'&&(!currentUser||!auth.currentUser?.email||auth.currentU
                 });
                 document.getElementById(screenId).classList.remove('hidden');
             },
-switchTab:(tabId)=>{if(!currentUser||!['messages','contacts','profile','settings'].includes(tabId))return;
+switchTab:(tabId,back=false)=>{if(!currentUser||!['messages','contacts','profile','settings'].includes(tabId))return;
+Dock.change(tabId,back);
 document.querySelectorAll('.nav-btn').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tabId?'page':'false'));
 if(tabId==='contacts') App.renderContacts();
 ['tab-messages','tab-contacts', 'tab-profile', 'tab-settings'].forEach(id => {
@@ -2848,6 +3150,7 @@ if(tabId==='contacts') App.renderContacts();
                     if(el) el.classList.add('hidden');
                 });
                 document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+$('tab-'+tabId).classList.toggle('iq-return',back);
                 
                 // 🟢 إيقاف جميع الفيديوهات في التطبيق عند التنقل بين الأقسام
                 document.querySelectorAll('video').forEach(v => v.pause());
@@ -2866,6 +3169,7 @@ if(tabId==='contacts') App.renderContacts();
                 }
 if(modalId==='admin-panel-modal'){if(!App.owner())return UI.showMessage('هذه اللوحة خاصة بالمالك');App.startAdmin();}
 if(modalId==='create-note-modal')Studio.init();
+Dock.show(modalId);
 
                 const modal = document.getElementById(modalId);
 clearTimeout(modal?.hideLater);
@@ -2893,6 +3197,7 @@ IQ.focus(data);App.renderUserProfile(data);
                     App.recordProfileVisit(data); 
                 } else if (modalId === 'chat-modal' && data) {
                     window.currentChatUserId = data;
+Positions.open(data);
 
                     App.cancelReply(); 
                     App.renderChatInfo(data);
@@ -2936,6 +3241,7 @@ document.getElementById('edit-birth-month').value = currentUser.birthMonth || ''
                 }
             },
             closeModal: (modalId) => {
+Dock.hide(modalId);if(modalId==='note-view-modal'){window.noteViewId=null;StoryUI.release();clearTimeout(App.storyTimer)}
                 // 🟢 إيقاف أي فيديو يشتغل داخل النافذة قبل إغلاقها
                 const modalEl = document.getElementById(modalId);
                 if (modalEl) {
@@ -2949,7 +3255,9 @@ document.getElementById('edit-birth-month').value = currentUser.birthMonth || ''
 Studio.reset();
                 }
 if(modalId==='profile-modal'){window.currentProfileViewUid=null;IQ.focus(window.currentChatUserId);App.markChatAsRead(window.currentChatUserId);}
+if(modalId==='profile-modal'&&Dock.layers.at(-1)==='note-view-modal')App.resumeStoryTimer();
                 if (modalId === 'chat-modal') {
+Positions.close();
 Pulse.detach();IQ.focus(null);
 window.currentChatUserId=null;window.isSupportChatActive=false;
                     App.closeAttachmentMenu(true); // 🟢 إغلاق قائمة المرفقات عند الخروج
@@ -2966,6 +3274,7 @@ window.currentChatUserId=null;window.isSupportChatActive=false;
                         chatModal.classList.remove('telegram-swipe-shadow', 'smooth-transform');
                     }
                     setTimeout(() => { App.renderChats(); }, 50);
+if(Dock.restoreProfile){const uid=Dock.restoreProfile;Dock.restoreProfile=null;if(currentUser&&Memory.users[uid])UI.openModal('profile-modal',uid)}
                 }
                 
 if(modalId==='action-modal'){
@@ -3662,6 +3971,7 @@ sendAttachment:async()=>{
             // الدالة الذكية المسؤولة عن زر الرجوع في الهاتف
             handleDeviceBackButton: () => {
 if(!$('mandatory').hidden)return true;
+if(!$('fullscreen-image-modal').classList.contains('hidden')){App.closeFullscreenImage();return true}
 if(!$('decision').hidden){App.cancelDecision();return true}
 if(!$('report-dialog').hidden){App.closeReport();return true}
 if(!$('ban-page').hidden){App.closeBans();return true}
@@ -3686,60 +3996,17 @@ UI.closeModal('create-note-modal');return true;
                     return;
                 }
 
-                // 2. إغلاق النوافذ المنبثقة (Modals) بالترتيب (من الأعلى للأسفل)
-                const modalsToClose = [
-                    'viewers-list-modal',
-                    'alias-modal',
-                    'change-password-modal',
-                    'change-email-modal',
-                    'blocked-users-modal',
-                    'privacy-modal',
-                    'account-settings-modal',
-                    'edit-profile-modal',
+if(window.selectedMessages?.length&&Dock.layers.at(-1)==='chat-modal'){App.clearMessageSelection();return true}
+while(Dock.layers.length){
+ const id=Dock.layers.pop(),el=$(id);
+ if(!el||el.classList.contains('hidden')||el.hidden)continue;
+ if(id==='note-view-modal')App.closeStoryViewer();
+ else if(id==='visitors-page')App.closeVisitorsPage();
+ else{UI.closeModal(id);if(id==='viewers-list-modal')App.resumeStoryTimer()}
+ return true;
+}
+return Dock.back();
 
-
-
-                    'note-view-modal', // الستوري
-                    'search-modal',
-
-                    'create-note-modal',
-                    
-                    'profile-modal',
-                    'chat-modal',
-                    'admin-panel-modal',
-                    'visitors-page'
-                ];
-
-                for (let id of modalsToClose) {
-                    const el = document.getElementById(id);
-                    if (el && !el.classList.contains('hidden')) {
-                        UI.closeModal(id);
-                        if (id === 'note-view-modal') App.closeStoryViewer(); // تنظيف إضافي للستوري
-                        return; // إذا وجد نافذة مفتوحة يغلقها ويتوقف (لا ينفذ ما بعده)
-                    }
-                }
-
-                // 3. إذا لم تكن هناك نوافذ مفتوحة، نتحقق من التبويب (القسم) الحالي
-                const homeTab = document.getElementById('tab-messages');
-                if (homeTab && homeTab.classList.contains('hidden')) {
-
-                    UI.switchTab('messages');
-                    return;
-                }
-
-
-                const now = Date.now();
-                // إذا كان الفرق بين الضغطة الحالية والسابقة أقل من ثانيتين
-                if (now - App.lastBackPressTime < 2000) {
-                    // أمر الخروج الذي سيستقبله سكتشوير
-                    if (window.AndroidInterface && window.AndroidInterface.exitApp) {
-                        window.AndroidInterface.exitApp();
-                    }
-                } else {
-                    // إذا كانت الضغطة الأولى، نحفظ الوقت ونظهر تنبيه
-                    App.lastBackPressTime = now;
-                    UI.showMessage("اضغط مرة أخرى للخروج من التطبيق");
-                }
             },
             
 
@@ -3755,8 +4022,9 @@ visitAgo:at=>{
  return 'قبل '+(n===1?one:n===2?two:n+' '+(n<=10?many:one));
 },
 openVisitorsPage:()=>{
+Dock.show('visitors-page');
  const page=$('visitors-page');document.body.append(page);page.style.zIndex='9999';
- page.classList.remove('hidden','modal-slide-out');page.classList.add('modal-slide-in');
+ page.style.zIndex='85';page.classList.remove('hidden','modal-slide-out');page.classList.add('modal-slide-in');
  App.visitsShown=30;App.previousVisit=currentUser.lastVisitSeen||0;App.drawVisits();
 clearInterval(App.visitTimer);App.visitTimer=setInterval(()=>{if($('visitors-page').classList.contains('hidden')||!currentUser)clearInterval(App.visitTimer);else App.drawVisits();},30000);
 },
@@ -3773,13 +4041,13 @@ drawVisits:()=>{
 for(const v of rows){
  const at=visitTime(v),u=Memory.users[v.uid]||{uid:v.uid,name:'مستخدم'};
  const node=personRow(u,App.visitAgo(at));node.tabIndex=0;node.setAttribute('role','button');
- node.onclick=()=>{App.closeVisitorsPage();UI.openModal('profile-modal',v.uid);};
+ node.onclick=()=>{UI.openModal('profile-modal',v.uid);};
  node.onkeydown=e=>{if(e.key==='Enter')node.click();};
   list.append(node);
  }
  if(rows.length<all.length){const b=document.createElement('button');b.className='iq-go';b.textContent='عرض المزيد';b.onclick=()=>{App.visitsShown+=30;App.drawVisits();};list.append(b);}
 },
-closeVisitorsPage:()=>{clearInterval(App.visitTimer);$('visitors-page').classList.add('hidden');},
+closeVisitorsPage:()=>{Dock.hide('visitors-page');clearInterval(App.visitTimer);$('visitors-page').classList.add('hidden');},
 
 
             handleQuickImageChange: (e) => {
@@ -3912,7 +4180,7 @@ toggleFullEmojiPicker: () => {
                     
                     setTimeout(() => {
                         const container = document.getElementById('chat-messages-container');
-                        if (container) container.scrollTop = container.scrollHeight;
+Positions.restore();
                     }, 50);
                 } else {
                     // إخفاء الإيموجي وفتح الكيبورد
@@ -4065,6 +4333,7 @@ sendPushNotification:(targetUid,title,message)=>{
 
 startCore: () => {
                 UI.showScreen('main-app');$('admin-panel-btn').classList.toggle('hidden',!App.owner());
+Dock.start();
                 App.updateUIWithUserData();
 App.setupListeners();
 App.ensureVersion();App.watchAdmin('reports');
@@ -4167,8 +4436,8 @@ window.localReadMsgs=new Set();
                     chatContainer.addEventListener('scroll', () => {
                         const distanceFromBottom = chatContainer.scrollHeight - chatContainer.scrollTop - chatContainer.clientHeight;
                         if (window.currentChatUserId) {
-                            if (!window.chatScrollPositions) window.chatScrollPositions = {};
-                            window.chatScrollPositions[window.currentChatUserId] = chatContainer.scrollTop;
+Positions.capture();
+
                         }
                         const scrollBadge = document.getElementById('badge-unread-scroll');
                         const scrollBtn = document.getElementById('btn-scroll-bottom');
@@ -4675,7 +4944,7 @@ if(!n||now-n.timestamp>=oneDay||App.isBlocked(n.authorId))return false;
                         </div>
                         <span class="text-[10px] font-bold mt-1 w-full text-center truncate theme-text">أنت</span>
                     `;
-App.bindStory(myEl,()=>App.startStorySession(currentUser.uid, groupedNotes));
+myEl.onpointerdown=()=>StoryUI.warm(myNotes[0]);myEl.onclick=()=>App.startStorySession(currentUser.uid,groupedNotes);
                 } else {
                     myEl.innerHTML = `
                         <div class="relative">
@@ -4720,6 +4989,7 @@ App.paintJobs(container);
                         <span class="text-[10px] font-bold mt-1 w-full text-center truncate theme-text ${textColorClass}">${author.name.split(' ')[0]}</span>
                     `;
                     fEl.onclick = () => App.startStorySession(authorId, groupedNotes);
+fEl.onpointerdown=()=>StoryUI.warm(userNotes.find(n=>!checkViewed(n))||userNotes[0]);
                     
                     if (isAllViewed) readFriends.push(fEl);
                     else unreadFriends.push(fEl);
@@ -4727,6 +4997,10 @@ App.paintJobs(container);
 
                 unreadFriends.forEach(el => container.appendChild(el));
                 readFriends.forEach(el => container.appendChild(el));
+if(!window.noteViewId&&!StoryUI.pre&&!StoryUI.first&&Dock.tab==='messages'&&navigator.connection?.effectiveType==='4g'){
+ const first=Object.values(groupedNotes).flat().find(n=>n.authorId!==currentUser.uid&&n.image&&!checkViewed(n));
+ if(first){StoryUI.first=true;StoryUI.warm(first)}
+}
             },
 
             // منطق تشغيل الستوريات
@@ -4797,7 +5071,7 @@ App.paintJobs(container);
                 clearTimeout(App.storyTimer);
                 const authorId = App.currentStoryAuthorId;
                 const notes = App.allStoryGroups[authorId] || [];
-                const note = notes[App.currentStoryIndex];
+const note=Memory.notes.find(n=>n.id===notes[App.currentStoryIndex]?.id);
                 if(!note||!Memory.notes.some(n=>n.id===note.id&&n.timestamp>Date.now()-86400000)) return App.closeStoryViewer();
                 window.noteViewId = note.id;
                 window.noteViewAuthorId = authorId;
@@ -4832,30 +5106,8 @@ App.paintJobs(container);
 const isVideo=Studio.display(textContainer,note);
                 App.isStoryPaused = false;
 
-                if (isVideo) {
-                    const vidEl = document.getElementById('current-story-video');
-                    if (vidEl) {
-                        let playPromise = vidEl.play();
-                        if (playPromise !== undefined) {
-                            playPromise.catch(error => {
-                                vidEl.muted = true;
-                                vidEl.play();
-                                UI.showMessage('الموبايل منع الصوت التلقائي، اضغط ع الشاشة لتشغيله');
-                            });
-                        }
-                    }
-                }
+StoryUI.show(note,notes,isVideo);
 
-                const startClock=ms=>{App.startStoryTimer(ms);App.animateStoryProgress(notes,ms);};
- if(isVideo){
- const v=$('current-story-video');startClock(Math.min(70000,Number(note.videoSeconds||15)*1000));
- if(v){
- const ready=()=>{if(window.noteViewId!==note.id||!v.isConnected||App.isStoryPaused)return;
- const duration=Number.isFinite(v.duration)?v.duration:note.videoSeconds;if(duration>0)startClock(Math.max(1000,(duration-v.currentTime)*1000));};
- v.onplaying=ready;v.onwaiting=()=>{if(window.noteViewId===note.id&&v.isConnected){clearTimeout(App.storyTimer);}};if(v.readyState>=1)ready();else v.onloadedmetadata=ready;
- v.onended=()=>{if(window.noteViewId===note.id&&v.isConnected)App.nextStory();};
- }
- }else startClock(Math.max(5000,Math.min(14000,(note.elements||[]).length*1500+3000)));
  let viewers = Array.isArray(note.viewers) ? [...note.viewers] : [];
                 let viewedAt = note.viewedAt && typeof note.viewedAt === 'object' ? {...note.viewedAt} : {};
                 let changed = false;
@@ -4910,6 +5162,9 @@ if(isMyOwnNote){
                     replyInput.onfocus = App.pauseStoryTimer;
                     replyInput.onblur = App.resumeStoryTimer;
                 }
+const replies=$('note-reply-section'),noReply=authorId!==currentUser.uid&&!IQ.allowed(Memory.users[authorId],'messagePrivacy');
+if(noReply){replies.classList.remove('hidden');replies.classList.add('flex')}
+$('note-reply-input').hidden=noReply;replies.querySelector('button:last-child').hidden=noReply;
             },
 
 animateStoryProgress: (notes, duration) => {
@@ -4949,8 +5204,8 @@ animateStoryProgress: (notes, duration) => {
                 App.isStoryPaused = true;
                 clearTimeout(App.storyTimer);
                 
-                const elapsed = Date.now() - App.storyStartTime;
-                App.storyRemainingTime -= elapsed;
+if(App.storyRemainingTime>0)App.storyRemainingTime=Math.max(1,App.storyRemainingTime-(Date.now()-App.storyStartTime));
+
                 
                 const currentBar = document.getElementById('active-story-bar');
                 if(currentBar) currentBar.style.animationPlayState = 'paused';
@@ -4966,23 +5221,14 @@ animateStoryProgress: (notes, duration) => {
                 if(!App.isStoryPaused) return;
                 App.isStoryPaused = false;
                 
-                App.startStoryTimer(Math.max(App.storyRemainingTime, 100));
+if(App.storyRemainingTime>0&&!$('current-story-video'))App.startStoryTimer(App.storyRemainingTime);
                 
                 const currentBar = document.getElementById('active-story-bar');
                 if(currentBar) currentBar.style.animationPlayState = 'running';
 
                 const vidEl = document.getElementById('current-story-video');
-                if (vidEl && vidEl.paused) {
-                    // تشغيل الفيديو فوراً وبدون تأخيرات تسبب تعليق
-                    const playPromise = vidEl.play();
-                    if (playPromise !== undefined) {
-                        playPromise.catch(e => {
-                            console.log('Auto-play prevented, forcing mute to resume video', e);
-                            vidEl.muted = true; 
-                            vidEl.play();
-                        });
-                    }
-                }
+if(vidEl&&vidEl.paused)StoryUI.play(vidEl);
+
             },
 
             nextStory: () => {
@@ -5062,6 +5308,7 @@ await loadPeople(viewers);
                                 <span class="text-[10px] opacity-50">${u.username?'@'+u.username:''}</span>
                             </div>
                         `;
+if(note.likes?.[uid]===true)el.append('❤️');
                         container.appendChild(el);
                     });
                 }
@@ -5070,7 +5317,7 @@ await loadPeople(viewers);
 
             viewProfileFromNote: () => {
                 if(window.noteViewAuthorId && window.noteViewAuthorId !== 'SYSTEM' && window.noteViewAuthorId !== 'SUPPORT') {
-                    UI.closeModal('note-view-modal');
+App.pauseStoryTimer();
                     UI.openModal('profile-modal', window.noteViewAuthorId);
                 }
             },
@@ -5101,27 +5348,8 @@ if((await createRow('messages',payload)).error){inputEl.value=text;return;}
                 UI.closeModal('note-view-modal');
             },
 
-checkAndCreateNote:()=>{Studio.reset();UI.openModal('create-note-modal');},
-bindStory:(el,view)=>{
- let timer,x,y,held=false;
- const stop=()=>clearTimeout(timer);
- const menu=()=>{
-  stop();if(held||!el.isConnected)return;held=true;
-  const modal=$('action-modal'),box=$('action-modal-content');
-  box.innerHTML='<button id="story-more" class="w-full flex justify-between p-4 font-bold theme-text"><span>رفع ستوري جديد</span><i class="ph-fill ph-plus-circle text-blue-500 text-2xl"></i></button><button class="w-full p-4 theme-text border-t">إلغاء</button>';
-  const close=()=>UI.closeModal('action-modal');
-  box.firstElementChild.onclick=()=>{close();App.checkAndCreateNote();};
-  box.lastElementChild.onclick=close;modal.onclick=e=>{if(e.target===modal)close();};UI.openModal('action-modal');
- };
- el.style.touchAction='pan-x pan-y';el.style.webkitTouchCallout='none';el.querySelector('img').draggable=false;
- el.setAttribute('role','button');el.tabIndex=0;
- el.onpointerdown=e=>{stop();held=false;x=e.clientX;y=e.clientY;timer=setTimeout(menu,520);};
- el.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)stop();};
- el.onpointerup=el.onpointercancel=el.onpointerleave=stop;
- el.oncontextmenu=e=>{e.preventDefault();menu();};
- el.onclick=e=>{stop();if(!held)view();else e.preventDefault();held=false;};
- el.onkeydown=e=>{if(e.key==='Enter')view();if(e.key===' ')menu();};
-},
+checkAndCreateNote:()=>{if(!Daily.available(currentUser.uid))return;Studio.reset();UI.openModal('create-note-modal');},
+
 editPublished:()=>{
  const n=Memory.notes.find(x=>x.id===window.currentManageNoteId);
  if(!n||n.authorId!==currentUser.uid||Date.now()-n.timestamp>=86400000)return UI.showMessage('القصة لم تعد متاحة');
@@ -5181,17 +5409,19 @@ runJob:async job=>{
   if(currentUser?.uid!==job.uid||auth.currentUser?.uid!==job.uid)throw Error('session');
   job.phase='حفظ';job.pct=null;App.jobUI(job);
   if(job.edit)await updateDoc(job.ref,{...job.data,editedAt:serverTimestamp()});
-  else await setDoc(job.ref,{...job.data,authorId:job.uid,timestamp:Date.now(),viewers:[],viewedAt:{}});
+  else await Daily.publish(job);
   if(job.old&&job.old.image!==job.data.image)removeStoryFile(job.old).catch(console.warn);
   App.finishJob(job);
   UI.showMessage(job.edit?'تم تعديل الستوري':'تم نشر الستوري');
  }catch(e){
+if(e.message==='story-limit'){if(job.dest)deleteObject(job.dest).catch(console.warn);App.finishJob(job);Daily.warn(job.uid);return}
   job.failed=true;App.jobUI(job);console.warn(e);
   UI.showMessage('تعذّر النشر، اضغط على دائرة الرفع لإعادة المحاولة');
  }finally{job.busy=false;}
 },
 createNote:()=>{
  const S=Studio,uid=currentUser.uid,mode=S.mode;
+ if(!S.editId&&!Daily.available(uid))return;
  if(!S.layers.length)return UI.showMessage('أضف صورة أو نصاً أولاً');
  const ids=mode==='contacts'?[]:mode==='selected'?[...S.selected.keys()]:[];
  const audience=[...new Set([uid,...ids.filter(id=>!App.isBlocked(id))])];
@@ -5371,7 +5601,7 @@ const mappedU = profile(u);
                             
                             const el = document.createElement('div');
                             el.className = 'flex items-center gap-3 p-3 theme-card hover:opacity-80 rounded-2xl cursor-pointer btn-tap border transition-colors mb-2';
-                            el.onclick = () => { UI.closeModal('search-modal'); UI.openModal('profile-modal', u.uid); };
+                            el.onclick = () => { UI.openModal('profile-modal', u.uid); };
                             el.innerHTML = `
                                 <img src="${u.photo || App.getDefaultAvatar()}" class="w-12 h-12 rounded-full object-cover border border-gray-200">
                                 <div class="flex-1">
@@ -5494,7 +5724,7 @@ actionContainer.innerHTML = !u.username?'':`
                     let buttons = '';
 buttons+='<button id="save-contact" class="'+btnClass+'" onclick="App.saveContact(window.currentProfileViewUid)"><i class="ph ph-address-book text-blue-500 text-xl"></i><span class="text-[11px]">'+(Memory.saved.has(uid)?'إزالة الجهة':'حفظ الجهة')+'</span></button>';
                     if (canMessage) {
-                        buttons += `<button onclick="UI.closeModal('profile-modal'); UI.openModal('chat-modal', '${uid}')" class="${btnClass}">
+                        buttons += `<button onclick="Dock.fromProfile('${uid}')" class="${btnClass}">
                             <i class="ph ph-chat-circle ${iconClass} text-green-500"></i><span class="${textClass}">مراسلة</span>
                         </button>`;
                     }
@@ -5712,11 +5942,12 @@ change('messages',msgId,{text:newText.trim(),edited:true});
             },
 
             reactToMessage: async (msgId, reactionEmoji) => {
+reactionEmoji=hearts(reactionEmoji);
                 const msg = Memory.messages.find(m => m.id === msgId);
                 if(!msg) return;
                 const currentReactions = msg.reactions || {};
                 
-                if(currentReactions[currentUser.uid] === reactionEmoji) {
+                if(hearts(currentReactions[currentUser.uid]) === reactionEmoji) {
                     delete currentReactions[currentUser.uid];
                 } else {
                     currentReactions[currentUser.uid] = reactionEmoji;
@@ -5969,12 +6200,13 @@ renderChatsTimeout: null,
                                 if(msg.deletedFor && msg.deletedFor.includes(currentUser.uid)) return;
                                 
                                 const isUnreadForMe = msg.senderId !== currentUser.uid && !msg.read;
-                                if(!chatUsers[targetUserForMe]) chatUsers[targetUserForMe] = { lastMsg: msg, unreadCount: 0, hasMention: false };
+                                if(!chatUsers[targetUserForMe]) chatUsers[targetUserForMe] = { lastMsg: msg, dock:0,unreadCount: 0, hasMention: false };
                                 
                                 if(chatUsers[targetUserForMe].lastMsg.timestamp < msg.timestamp) chatUsers[targetUserForMe].lastMsg = msg;
                                 
                                 if(isUnreadForMe) {
                                     chatUsers[targetUserForMe].unreadCount++;
+if(!Dock.ack.has(msg.id))chatUsers[targetUserForMe].dock++;
                                     if (msg.mentions && msg.mentions.includes(currentUser.uid)) chatUsers[targetUserForMe].hasMention = true;
                                 }
                             }
@@ -5984,7 +6216,7 @@ renderChatsTimeout: null,
                     let chatsArray = Object.entries(chatUsers).map(([uid, data]) => {
                         const pin = Memory.pins.find(p => p.userId === currentUser.uid && p.chatId === uid);
                         const mute = Memory.mutes.find(m => m.userId === currentUser.uid && m.chatId === uid && m.until > Date.now());
-                        if (!mute) { totalUnreadCount += data.unreadCount; }
+                        if (!mute) { totalUnreadCount += data.dock; }
                         return [uid, {...data, pin, mute}];
                     });
 
@@ -6337,7 +6569,7 @@ const isMaster=App.owner();
                 
 
                 
-                const isAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 50;
+if(Positions.rows)Positions.capture();Positions.observer?.disconnect();
                 
                 Array.from(container.children).forEach(child => {
 child.remove();
@@ -6361,7 +6593,7 @@ child.remove();
                     if(!stripped) return false;
                     const emojiRegex = /^(\p{Emoji_Presentation}|\p{Emoji}\uFE0F|\p{Emoji_Modifier_Base})+$/gu;
                     const isEmoji = emojiRegex.test(stripped);
-                    const length = [...new Intl.Segmenter().segment(stripped)].length;
+                    const length = Intl.Segmenter?[...new Intl.Segmenter().segment(stripped)].length:Array.from(stripped).length;
                     return isEmoji && length <= 15;
                 };
                 
@@ -6450,7 +6682,7 @@ if(window.localReadMsgs?.has(m.id))isUnread=false;
                     }
                     const el = document.createElement('div');
                     
-                    const emojiOnly = isOnlyEmojis(m.text) && !m.isNoteReply && !m.replyToId;
+                    const emojiOnly = isOnlyEmojis(hearts(m.text)) && !m.isNoteReply && !m.replyToId;
                     
                     if (emojiOnly) {
                         const stripped = m.text.replace(/\s/g, '');
@@ -6585,8 +6817,9 @@ if(window.localReadMsgs?.has(m.id))isUnread=false;
                     
                     let reactionsHtml = '';
                     if (m.reactions && Object.keys(m.reactions).length > 0) {
-                        const reactionGroups = {}; 
+                        const reactionGroups = Object.create(null); 
                         Object.entries(m.reactions).forEach(([uid, emoji]) => {
+emoji=hearts(emoji);
                             if (!reactionGroups[emoji]) reactionGroups[emoji] = [];
                             reactionGroups[emoji].push(uid);
                         });
@@ -6599,7 +6832,7 @@ if(window.localReadMsgs?.has(m.id))isUnread=false;
                             });
                             bubbles += `
                                 <div class="bg-blue-100/90 dark:bg-blue-900/80 border border-blue-200 dark:border-blue-700 rounded-full pl-1.5 pr-1 py-0.5 flex items-center gap-1 shadow-sm cursor-pointer btn-tap" onclick="App.showReactionsModal('${m.id}')">
-                                    <span class="text-[12px] -mt-0.5">${emoji}</span>
+                                    <span class="emoji-native text-[12px] -mt-0.5">${escapeHTML(emoji)}</span>
                                     <div class="flex pl-1">${avatarsHtml}</div>
                                 </div>
                             `;
@@ -6744,35 +6977,8 @@ if(window.localReadMsgs?.has(m.id))isUnread=false;
                     scrollBtn.classList.add('hidden');
                 }
 
-                if (!window.chatScrollPositions) window.chatScrollPositions = {};
+Positions.ready(otherUid,container);
 
-                setTimeout(() => {
-                    if (!window.hasScrolledToUnread) {
-                        window.hasScrolledToUnread = true;
-
-                        if (window.chatScrollPositions[otherUid] !== undefined) {
-                            container.scrollTop = window.chatScrollPositions[otherUid];
-                        } else if (window.sessionFirstUnreadId) {
-                            const unreadEl = document.querySelector(`[data-msg-id="${window.sessionFirstUnreadId}"]`);
-                            if (unreadEl) {
-                                unreadEl.scrollIntoView({ behavior: 'auto', block: 'end' }); 
-                                window.chatScrollPositions[otherUid] = container.scrollTop;
-                            }
-                        } else {
-                            container.scrollTop = container.scrollHeight;
-                            window.chatScrollPositions[otherUid] = container.scrollHeight;
-                        }
-                    } else {
-                        if (isAtBottom) {
-                            container.scrollTop = container.scrollHeight;
-                            window.chatScrollPositions[otherUid] = container.scrollHeight;
-                        } else {
-                            container.scrollTop = window.chatScrollPositions[otherUid] || 0;
-                        }
-                    }
-                    
-                    container.dispatchEvent(new Event('scroll'));
-                }, 50);
             },
             
             unreadMentionsIds: [],
@@ -6943,6 +7149,7 @@ try{
                 const otherUid = window.currentChatUserId;
                 const inputEl = document.getElementById('chat-input');
 let text=caption===undefined?inputEl.value.trim():caption;
+text=hearts(text);
 if(!otherUid||!IQ.allowed(Memory.users[otherUid],'messagePrivacy'))return UI.showMessage('المراسلة غير متاحة');
                 if (!text && !mediaFile) return;
                 
